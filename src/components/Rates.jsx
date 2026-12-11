@@ -9,10 +9,10 @@ const locations = [
     subtitle: 'Private appointments in London',
     applicationLocation: 'London',
     rates: [
-      { duration: '1 Hour', price: '£230' },
-      { duration: '90 Minutes', price: '£330' },
-      { duration: '2 Hours', price: '£460' },
-      { duration: '3 Hours', price: '£660' },
+      { duration: '1 Hour', price: '£250' },
+      { duration: '90 Minutes', price: '£360' },
+      { duration: '2 Hours', price: '£480' },
+      { duration: '3 Hours', price: '£700' },
     ],
   },
   {
