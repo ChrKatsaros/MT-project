@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React, { useRef } from 'react';
+import { motion, useScroll, useTransform } from 'framer-motion';
 import { Link } from 'react-router-dom';
 
 import firstSectionIMG1 from '../assets/firstSectionIMG1.webp';
@@ -7,47 +8,31 @@ import firstSectionIMG2 from '../assets/firstSectionIMG2.webp';
 import './firstSection.css';
 
 function FirstSection() {
-  const [zoom, setZoom] = useState(1);
+  const sectionRef = useRef(null);
 
-  useEffect(() => {
-    const handleScroll = () => {
-      // Scroll zoom only on desktop
-      if (window.innerWidth <= 1180) {
-        setZoom(1);
-        return;
-      }
+  // The animation follows this section's position in the viewport,
+  // on desktop, tablet and mobile alike.
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start end', 'end start'],
+  });
 
-      const scrollY = window.scrollY;
-      const zoomValue = 1 + Math.min(scrollY / 2000, 0.1);
-
-      setZoom(zoomValue);
-    };
-
-    handleScroll();
-
-    window.addEventListener('scroll', handleScroll, {
-      passive: true,
-    });
-
-    window.addEventListener('resize', handleScroll);
-
-    return () => {
-      window.removeEventListener('scroll', handleScroll);
-      window.removeEventListener('resize', handleScroll);
-    };
-  }, []);
+  // Zoom in as the images enter, then gently ease back out as they leave.
+  const scale = useTransform(
+    scrollYProgress,
+    [0, 0.45, 1],
+    [1, 1.17, 1.04]
+  );
 
   return (
-    <section className="first-section-container">
+    <section ref={sectionRef} className="first-section-container">
       {/* LEFT IMAGE */}
       <div className="first-image-wrapper first-image-left">
-        <img
+        <motion.img
           src={firstSectionIMG1}
           alt="Mistress Tabitha Thorne"
           className="first-side-image"
-          style={{
-            transform: `scale(${zoom})`,
-          }}
+          style={{ scale }}
         />
       </div>
 
@@ -67,13 +52,11 @@ function FirstSection() {
 
       {/* RIGHT IMAGE */}
       <div className="first-image-wrapper first-image-right">
-        <img
+        <motion.img
           src={firstSectionIMG2}
           alt="Mistress Tabitha Thorne"
           className="first-side-image"
-          style={{
-            transform: `scale(${zoom})`,
-          }}
+          style={{ scale }}
         />
       </div>
     </section>
