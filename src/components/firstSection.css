@@ -65,7 +65,7 @@
   object-fit: cover;
   object-position: center;
 
-  transition: transform 1.59s ease-out;
+  /* Scroll-linked transform is driven by Framer Motion. */
 
   will-change: transform;
 }
@@ -256,7 +256,6 @@
     object-fit: cover;
     object-position: center;
 
-    transform: scale(1) !important;
   }
 
   .first-small-title {
@@ -327,9 +326,7 @@
     object-fit: contain;
     object-position: center;
 
-    transform: scale(1) !important;
 
-    transition: none;
   }
 
   .first-section-container > .first-middle-content {
@@ -401,9 +398,7 @@
     object-fit: contain;
     object-position: center;
 
-    transform: scale(1) !important;
 
-    transition: none;
   }
 
   .first-section-container > .first-middle-content {
@@ -472,8 +467,11 @@
 ========================================== */
 
 @media (prefers-reduced-motion: reduce) {
-  .first-side-image,
   .first-shop-button {
     transition-duration: 0.01ms !important;
+  }
+
+  .first-side-image {
+    transform: none !important;
   }
 }
