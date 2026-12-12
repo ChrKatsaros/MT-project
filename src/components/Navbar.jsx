@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 
 import { FaInstagram, FaChevronDown } from 'react-icons/fa';
@@ -60,6 +60,7 @@ function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [locationsOpen, setLocationsOpen] = useState(false);
+  const pendingBookingsScroll = useRef(false);
 
   /* ========================================
      SCROLL DETECTION
@@ -190,6 +191,33 @@ function Navbar() {
      BOOKINGS BUTTON
   ======================================== */
 
+  const scrollToBookings = () => {
+    const bookingSection = document.querySelector('.booking-options');
+
+    if (bookingSection) {
+      bookingSection.scrollIntoView({
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
+          ? 'instant'
+          : 'smooth',
+        block: 'start',
+      });
+    } else {
+      navigate('/#booking-options');
+    }
+  };
+
+  // Run only after the menu's scroll-lock effect has been cleaned up.
+  useEffect(() => {
+    if (menuOpen || !pendingBookingsScroll.current) return;
+    pendingBookingsScroll.current = false;
+
+    const frame = window.requestAnimationFrame(() => {
+      if (window.location.pathname === '/') scrollToBookings();
+    });
+
+    return () => window.cancelAnimationFrame(frame);
+  }, [menuOpen]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const handleBookings = () => {
     closeMenu();
 
@@ -198,15 +226,10 @@ function Navbar() {
       return;
     }
 
-    const bookingSection = document.querySelector('.booking-options');
-
-    if (bookingSection) {
-      bookingSection.scrollIntoView({
-        behavior: 'smooth',
-        block: 'start',
-      });
+    if (menuOpen) {
+      pendingBookingsScroll.current = true;
     } else {
-      navigate('/#booking-options');
+      scrollToBookings();
     }
   };
 
@@ -394,7 +417,7 @@ function Navbar() {
 
           <div className="tt-nav__socials">
             <a
-              href="https://www.instagram.com/"
+              href="https://instagram.com/misstabithathorne"
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Instagram"
@@ -403,7 +426,7 @@ function Navbar() {
             </a>
 
             <a
-              href="https://x.com/"
+              href="https://x.com/TabithaThorne"
               target="_blank"
               rel="noopener noreferrer"
               aria-label="X"

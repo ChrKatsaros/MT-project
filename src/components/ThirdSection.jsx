@@ -60,8 +60,8 @@ const ThirdSection = () => {
                 ritual, and intention.
               </p>
 
-              <Link to="/gallery">
-                <button className="third-button">View Gallery</button>
+              <Link to="/gallery" className="third-button">
+                View Gallery
               </Link>
             </div>
           </div>

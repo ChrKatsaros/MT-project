@@ -1,5 +1,8 @@
 function Underage() {
   return (
+    <>
+      <title>Access Restricted | Tabitha Thorne</title>
+      <meta name="robots" content="noindex, follow" />
     <div
       style={{
         height: '100vh',
@@ -19,6 +22,7 @@ function Underage() {
         You must be at least 18 years old to access this website.
       </p>
     </div>
+    </>
   );
 }
 

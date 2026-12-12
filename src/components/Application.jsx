@@ -16,11 +16,41 @@ const BOOKING_LOCATIONS = {
   flexible: 'Flexible / Other',
 };
 
+function getBookingToday() {
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Europe/London',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(new Date());
+  const part = (type) => parts.find((item) => item.type === type).value;
+  return `${part('year')}-${part('month')}-${part('day')}`;
+}
+
+function validateBookingDates(form) {
+  const preferred = form.elements.namedItem('preferred_date');
+  const alternative = form.elements.namedItem('alternative_date');
+  const today = getBookingToday();
+
+  preferred.min = today;
+  alternative.min = today;
+  alternative.setCustomValidity(
+    preferred.value && alternative.value === preferred.value
+      ? 'Please choose a different alternative date.'
+      : ''
+  );
+}
+
 function Application() {
   const routerLocation = useLocation();
 
   const [contactMethod, setContactMethod] = useState('');
   const [preferredLocation, setPreferredLocation] = useState('');
+  const [minimumBookingDate, setMinimumBookingDate] = useState('');
+
+  useEffect(() => {
+    setMinimumBookingDate(getBookingToday());
+  }, []);
 
   /* LOCATION LOGIC */
 
@@ -115,7 +145,14 @@ function Application() {
       {/* PAGE */}
 
       <div className="application-page">
-        <form action="https://formspree.io/f/xvzljpqn" method="POST">
+        <form
+          action="https://formspree.io/f/xvzljpqn"
+          method="POST"
+          onSubmit={(event) => {
+            validateBookingDates(event.currentTarget);
+            if (!event.currentTarget.reportValidity()) event.preventDefault();
+          }}
+        >
           {/* FORM SETTINGS */}
 
           <input
@@ -427,6 +464,8 @@ function Application() {
                   id="preferred-date"
                   name="preferred_date"
                   type="date"
+                  min={minimumBookingDate || undefined}
+                  onChange={(event) => validateBookingDates(event.currentTarget.form)}
                   required
                 />
               </div>
@@ -438,6 +477,8 @@ function Application() {
                   id="alternative-date"
                   name="alternative_date"
                   type="date"
+                  min={minimumBookingDate || undefined}
+                  onChange={(event) => validateBookingDates(event.currentTarget.form)}
                 />
               </div>
             </div>

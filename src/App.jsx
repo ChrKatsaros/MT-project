@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Link, useLocation } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
 
 import PageTransition from './components/PageTransition';
@@ -20,9 +20,32 @@ import Rates from './components/Rates';
 import AgeWarning from './components/AgeWarning';
 import Underage from './components/Underage';
 
+function NotFound() {
+  return (
+    <>
+      <title>Page Not Found | Tabitha Thorne</title>
+      <meta name="robots" content="noindex, follow" />
+      <main style={{
+        minHeight: '65vh',
+        padding: '135px 24px 80px',
+        boxSizing: 'border-box',
+        background: '#0a0a0a',
+        color: 'white',
+        textAlign: 'center',
+      }}>
+        <h1>Page Not Found</h1>
+        <p>The page you requested could not be found.</p>
+        <Link to="/" style={{ color: 'white', textDecoration: 'underline' }}>
+          Return to Home
+        </Link>
+      </main>
+    </>
+  );
+}
+
 export function AppContent() {
   const location = useLocation();
-  const isUnderagePage = location.pathname === '/underage';
+  const isUnderagePage = location.pathname.replace(/\/+$/, '') === '/underage';
   const [ageVerified, setAgeVerified] = useState(false);
 
   useEffect(() => {
@@ -127,6 +150,14 @@ export function AppContent() {
             element={
               <PageTransition>
                 <Underage />
+              </PageTransition>
+            }
+          />
+          <Route
+            path="*"
+            element={
+              <PageTransition>
+                <NotFound />
               </PageTransition>
             }
           />

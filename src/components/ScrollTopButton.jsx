@@ -32,7 +32,7 @@ function ScrollTopButton() {
     ).matches;
 
     if (prefersReducedMotion) {
-      window.scrollTo(0, 0);
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
       return;
     }
 
@@ -71,12 +71,12 @@ function ScrollTopButton() {
 
       const newPosition = startPosition * (1 - easedProgress);
 
-      window.scrollTo(0, newPosition);
+      window.scrollTo({ top: newPosition, left: 0, behavior: 'instant' });
 
       if (progress < 1) {
         animationFrameRef.current = requestAnimationFrame(animateScroll);
       } else {
-        window.scrollTo(0, 0);
+        window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
 
         animationFrameRef.current = null;
       }

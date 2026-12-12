@@ -345,6 +345,12 @@
 /* BUTTON */
 
 .third-button {
+  display: inline-block;
+  box-sizing: border-box;
+  text-align: center;
+  text-decoration: none;
+  font-weight: 600;
+  line-height: normal;
   background: transparent;
 
   border: 1px solid rgba(241, 236, 232, 0.25);

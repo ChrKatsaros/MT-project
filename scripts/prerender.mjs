@@ -15,6 +15,8 @@ const routes = [
   '/guides',
   '/application',
   '/rates',
+  '/underage',
+  '/404',
 ];
 
 /* =========================================
@@ -216,7 +218,9 @@ async function prerender() {
       ''
     );
 
-    const canonicalTag = `<link rel="canonical" href="${canonicalUrl}" />`;
+    const canonicalTag = ['/404', '/underage'].includes(route)
+      ? ''
+      : `<link rel="canonical" href="${canonicalUrl}" />`;
 
     const pageHeadHtml = headHtml
       .replace(/<link\b(?=[^>]*\brel=["']canonical["'])[^>]*>/gi, '');
@@ -246,6 +250,10 @@ async function prerender() {
     });
 
     await fs.writeFile(outputPath, finalHtml, 'utf8');
+
+    if (route === '/404') {
+      await fs.writeFile(path.join(distDir, '404.html'), finalHtml, 'utf8');
+    }
 
     console.log(`✓ ${route} → ${path.relative(projectRoot, outputPath)}`);
   }
