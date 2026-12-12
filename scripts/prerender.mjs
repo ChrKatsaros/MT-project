@@ -14,6 +14,7 @@ const routes = [
   '/gallery',
   '/guides',
   '/application',
+  '/rates',
 ];
 
 /* =========================================
