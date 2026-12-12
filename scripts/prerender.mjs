@@ -209,7 +209,7 @@ async function prerender() {
      */
     const canonicalUrl =
       'https://www.tabithathorne.co.uk' +
-      (route === '/' ? '/' : route);
+      (route === '/' ? '/' : route === '/rates' ? '/rates/' : route);
 
     finalHtml = finalHtml.replace(
       /<link\b(?=[^>]*\brel=["']canonical["'])[^>]*>/gi,
