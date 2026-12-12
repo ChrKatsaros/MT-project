@@ -733,8 +733,8 @@ body {
 
 .location-page .location-hero {
   height: auto;
-  min-height: max(580px, 88vh);
-  min-height: max(580px, 88svh);
+  min-height: 100vh;
+  min-height: 100svh;
   flex-direction: column;
   justify-content: flex-end;
   align-items: stretch;
@@ -1033,7 +1033,8 @@ body {
 }
 @media (max-width: 768px) {
   .location-page .location-hero {
-    min-height: max(520px, 80svh);
+    min-height: 100vh;
+    min-height: 100svh;
     padding: 105px var(--loc-gutter) 16px;
   }
   .location-page .location-hero-overlay {
