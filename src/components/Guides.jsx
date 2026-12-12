@@ -104,6 +104,11 @@ function Guides() {
 
   return (
     <div className="guides-page">
+      <title>BDSM Guides & Advice | Mistress Tabitha Thorne</title>
+      <meta name="description" content="Explore BDSM guides on consent, communication, preparation and professional domination with Mistress Tabitha Thorne." />
+      <meta name="robots" content="index, follow" />
+      <link rel="canonical" href="https://www.tabithathorne.co.uk/guides" />
+
       {/* =========================
           HERO
       ========================= */}
