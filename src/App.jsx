@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
 
@@ -23,10 +23,29 @@ import Underage from './components/Underage';
 export function AppContent() {
   const location = useLocation();
   const isUnderagePage = location.pathname === '/underage';
+  const [ageVerified, setAgeVerified] = useState(false);
+
+  useEffect(() => {
+    try {
+      setAgeVerified(sessionStorage.getItem('tabitha-age-verified') === 'true');
+    } catch {
+      setAgeVerified(false);
+    }
+  }, []);
 
   return (
     <>
-      {!isUnderagePage && <AgeWarning />}
+      {!isUnderagePage && !ageVerified && (
+        <AgeWarning onVerified={() => setAgeVerified(true)} />
+      )}
+
+      <div
+        aria-hidden={!isUnderagePage && !ageVerified}
+        inert={!isUnderagePage && !ageVerified}
+        style={!isUnderagePage && !ageVerified
+          ? { visibility: 'hidden', pointerEvents: 'none' }
+          : undefined}
+      >
       {!isUnderagePage && <Navbar />}
 
       <AnimatePresence mode="wait">
@@ -116,6 +135,7 @@ export function AppContent() {
 
       {!isUnderagePage && <FourthSection />}
       {!isUnderagePage && <Footer />}
+      </div>
     </>
   );
 }
