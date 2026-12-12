@@ -148,6 +148,36 @@ function Navbar() {
     setLocationsOpen(false);
   };
 
+  const handleLogoClick = (event) => {
+    closeMenu();
+
+    if (
+      location.pathname !== '/' ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    ) {
+      return;
+    }
+
+    event.preventDefault();
+
+    // Allow the menu's scroll lock to clear before scrolling.
+    window.requestAnimationFrame(() => {
+      const reducedMotion = window.matchMedia(
+        '(prefers-reduced-motion: reduce)'
+      ).matches;
+
+      window.scrollTo({
+        top: 0,
+        left: 0,
+        behavior: reducedMotion ? 'instant' : 'smooth',
+      });
+    });
+  };
+
   const toggleMenu = () => {
     if (menuOpen) {
       closeMenu();
@@ -205,7 +235,7 @@ function Navbar() {
           to="/"
           className="tt-nav__brand"
           aria-label="Mistress Tabitha Thorne - Home"
-          onClick={closeMenu}
+          onClick={handleLogoClick}
         >
           <img
             src={logo}
