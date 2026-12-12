@@ -509,19 +509,29 @@
             Private Appointments
             <span>Southampton</span>
           </h1>
+          <p class="location-hero-subtitle">Private appointments · By prior arrangement</p>
 
+          <div class="location-hero-actions">
           <a
             href="/application?location=Southampton"
             class="location-primary-button"
           >
             Arrange An Appointment
           </a>
+          <a href="#location-overview" class="location-explore-link">Explore this location <span aria-hidden="true">↓</span></a>
+          </div>
         </div>
       </section>
 
       <main>
+        <div class="location-overview-strip" aria-label="Location information">
+          <div><span>Location</span><strong>Southampton</strong></div>
+          <div><span>Appointments</span><strong>By prior arrangement</strong></div>
+          <div><span>Information</span><strong><a href="/rates/">View rates <span aria-hidden="true">↗</span></a></strong></div>
+        </div>
         <!-- INTRO -->
-        <section class="location-section location-intro">
+        <div class="location-editorial-intro" id="location-overview">
+          <section class="location-section location-intro">
           <p class="section-kicker">Private Appointments</p>
 
           <h2>A Local Option For Southampton</h2>
@@ -544,18 +554,19 @@
             </p>
           </div>
         </section>
-
-        <!-- IMAGE -->
-        <section class="location-image-break">
+          <section class="location-image-break">
           <img
-            src="/location-assets/southampton-hero.webp"
-            alt="Mistress Tabitha Thorne — professional dominatrix serving Southampton"
+            src="/src/assets/gallery25.webp"
+            alt="Portrait of Mistress Tabitha Thorne"
             loading="lazy"
           />
+          <span class="location-photo-caption">Mistress Tabitha Thorne</span>
         </section>
+        </div>
 
         <!-- APPROACH -->
-        <section class="location-section location-split-section">
+        <div class="location-editorial-pair">
+          <section class="location-section location-split-section">
           <div class="location-section-number">01</div>
 
           <div class="location-section-content">
@@ -580,9 +591,7 @@
             </p>
           </div>
         </section>
-
-        <!-- PLANNING -->
-        <section class="location-section dark-section location-split-section">
+          <section class="location-section dark-section location-split-section">
           <div class="location-section-number">02</div>
 
           <div class="location-section-content">
@@ -606,9 +615,16 @@
             </p>
           </div>
         </section>
+        </div>
 
         <!-- FIRST VISIT -->
-        <section class="location-section">
+        <div class="location-editorial-details">
+          <figure class="location-editorial-portrait">
+            <img src="/src/assets/gallery27.webp" alt="Mistress Tabitha Thorne portrait" loading="lazy" decoding="async" />
+            <figcaption>Portraits · Tabitha Thorne</figcaption>
+          </figure>
+          <div class="location-editorial-details-copy">
+            <section class="location-section">
           <p class="section-kicker">First Visits</p>
 
           <h2>New &amp; Experienced Clients</h2>
@@ -631,9 +647,7 @@
             </p>
           </div>
         </section>
-
-        <!-- AREA -->
-        <section class="location-section dark-section">
+<section class="location-section dark-section">
           <p class="section-kicker">Hampshire &amp; New Forest</p>
 
           <h2>Southampton &amp; Surrounding Areas</h2>
@@ -655,6 +669,8 @@
             </p>
           </div>
         </section>
+          </div>
+        </div>
 
         <!-- BOOKING CTA -->
         <section class="location-booking-section">
@@ -669,7 +685,7 @@
 
           <p>
             Southampton will already be selected as your preferred booking
-            location.
+            location. You can change it in the form.
           </p>
 
           <p>

@@ -717,3 +717,311 @@ body {
     margin: 12px 0 24px;
   }
 }
+
+
+/* =========================================================
+   LOCATION EDITORIAL LAYOUT
+   Scoped to the location content only, not the shared site chrome.
+========================================================= */
+.location-page {
+  --loc-ink: #f0e9e4;
+  --loc-muted: #c4bcb8;
+  --loc-accent: #bb9988;
+  --loc-border: rgba(195, 160, 143, .19);
+  --loc-gutter: clamp(20px, 5vw, 72px);
+}
+
+.location-page .location-hero {
+  height: auto;
+  min-height: max(580px, 88vh);
+  min-height: max(580px, 88svh);
+  justify-content: flex-start;
+  align-items: flex-end;
+  text-align: left;
+  padding: clamp(120px, 15vh, 180px) var(--loc-gutter) clamp(60px, 10vh, 110px);
+}
+.location-page .location-hero-overlay {
+  background: linear-gradient(90deg, rgba(7,5,6,.87) 0%, rgba(7,5,6,.64) 39%, rgba(7,5,6,.14) 100%),
+              linear-gradient(0deg, #050505 0%, rgba(5,5,5,0) 48%);
+}
+.location-page .location-hero .location-hero-content {
+  max-width: 760px;
+  padding: 0;
+  animation: loc-editorial-enter .85s .25s ease both;
+}
+.location-page .location-hero .location-eyebrow {
+  color: #dfc7ba;
+  letter-spacing: .22em;
+}
+.location-page .location-hero .location-hero-content h1 {
+  font-size: clamp(30px, 4vw, 57px);
+  letter-spacing: .025em;
+  margin: 15px 0 16px;
+  font-weight: 500;
+}
+.location-page .location-hero h1 span {
+  font-size: 1.28em;
+  color: #f1e2d9;
+  overflow-wrap: anywhere;
+}
+.location-page .location-hero .location-hero-subtitle {
+  margin: 0 0 26px;
+  color: #e0d3ce;
+  font-size: .94rem;
+  line-height: 1.6;
+}
+.location-page .location-hero-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+.location-page .location-primary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 13px 22px;
+  text-align: center;
+  line-height: 1.5;
+  font-size: .76rem;
+  letter-spacing: .09em;
+  border-color: #b69a89;
+}
+.location-page .location-hero-actions .location-primary-button {
+  background: #e8d7ce;
+  color: #180e11;
+  border-color: #e8d7ce;
+}
+.location-page .location-hero-actions .location-primary-button:hover {
+  background: white;
+  color: #180e11;
+}
+.location-page .location-explore-link {
+  display: inline-flex;
+  gap: 12px;
+  align-items: center;
+  font-size: .82rem;
+  text-decoration: none;
+  color: #e7d7d0;
+  min-height: 44px;
+}
+.location-page .location-explore-link:hover { text-decoration: underline; }
+.location-page a:focus-visible {
+  outline: 2px solid #e8cbbb;
+  outline-offset: 4px;
+}
+.location-page main {
+  width: min(100%, 1360px);
+  margin: 0 auto;
+  padding: 0 var(--loc-gutter) clamp(48px, 7vw, 96px);
+}
+.location-page .location-overview-strip {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  border-top: 1px solid var(--loc-border);
+  border-bottom: 1px solid var(--loc-border);
+  padding: 23px 0;
+  margin: 0 0 clamp(40px, 7vw, 95px);
+}
+.location-page .location-overview-strip > div {
+  padding: 4px clamp(14px, 3vw, 36px);
+  border-right: 1px solid var(--loc-border);
+}
+.location-page .location-overview-strip > div:first-child { padding-left: 0; }
+.location-page .location-overview-strip > div:last-child { border-right: 0; }
+.location-page .location-overview-strip > div > span {
+  display: block;
+  color: var(--loc-accent);
+  font-size: .65rem;
+  text-transform: uppercase;
+  letter-spacing: .16em;
+  margin-bottom: 8px;
+}
+.location-page .location-overview-strip strong {
+  color: var(--loc-ink);
+  font-weight: 500;
+  font-size: .9rem;
+  line-height: 1.5;
+}
+.location-page .location-overview-strip a { color: inherit; text-decoration: none; }
+.location-page .location-overview-strip a:hover { text-decoration: underline; }
+.location-page .location-editorial-intro,
+.location-page .location-editorial-details {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr);
+  gap: clamp(30px, 6vw, 90px);
+  align-items: center;
+  margin-bottom: clamp(40px, 7vw, 95px);
+}
+.location-page .location-editorial-intro { scroll-margin-top: 105px; }
+.location-page main .location-section,
+.location-page main .location-booking-section,
+.location-page main .related-locations {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+.location-page main .location-intro { text-align: left; }
+.location-page main .location-intro h2::after { margin-left: 0; }
+.location-page main .location-copy,
+.location-page main .location-section-content { max-width: none; margin: 0; }
+.location-page main .section-kicker {
+  color: var(--loc-accent);
+  margin: 0 0 12px;
+  font-size: .7rem;
+  letter-spacing: .16em;
+}
+.location-page main .location-section h2,
+.location-page main .location-booking-section h2,
+.location-page main .related-locations h2 {
+  color: var(--loc-ink);
+  font-size: clamp(1.45rem, 2.8vw, 2.3rem);
+  letter-spacing: .015em;
+  line-height: 1.3;
+  margin: 0 0 23px;
+}
+.location-page main .location-section h2::after,
+.location-page main .location-booking-section h2::after,
+.location-page main .related-locations h2::after {
+  width: 60px;
+  background: #87515c;
+  margin-top: 15px;
+}
+.location-page main .location-copy p,
+.location-page main .location-section-content p:not(.section-kicker),
+.location-page main .location-booking-section p:not(.section-kicker) {
+  color: var(--loc-muted);
+  font-size: clamp(.95rem, 1.2vw, 1.02rem);
+  line-height: 1.85;
+  margin: 0 0 16px;
+  max-width: 65ch;
+}
+.location-page main .location-image-break,
+.location-page .location-editorial-portrait {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  max-width: none;
+  overflow: hidden;
+  border: 1px solid var(--loc-border);
+  background: #140f11;
+}
+.location-page main .location-image-break img,
+.location-page .location-editorial-portrait img {
+  display: block;
+  width: 100%;
+  height: clamp(340px, 43vw, 540px);
+  object-fit: cover;
+  object-position: center 27%;
+  filter: brightness(.92);
+  transition: transform .6s ease;
+}
+.location-page main .location-image-break:hover img,
+.location-page .location-editorial-portrait:hover img { transform: scale(1.025); }
+.location-page .location-photo-caption,
+.location-page .location-editorial-portrait figcaption {
+  display: block;
+  position: absolute;
+  inset: auto 0 0;
+  padding: 22px 18px 14px;
+  color: #f5e9e3;
+  background: linear-gradient(transparent, rgba(0,0,0,.8));
+  font-size: .66rem;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+.location-page .location-editorial-pair {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: clamp(14px, 2.5vw, 32px);
+  margin-bottom: clamp(40px, 7vw, 95px);
+}
+.location-page .location-editorial-pair .location-section {
+  display: block;
+  background: linear-gradient(145deg,#141012,#0a0909);
+  border: 1px solid var(--loc-border);
+  padding: clamp(24px, 4vw, 46px);
+}
+.location-page .location-editorial-pair .location-section-number {
+  color: #ba8f80;
+  font-size: 2.1rem;
+  margin: 0 0 22px;
+}
+.location-page .location-editorial-details {
+  grid-template-columns: minmax(0,.78fr) minmax(0,1.22fr);
+  align-items: start;
+}
+.location-page .location-editorial-details-copy .location-section {
+  background: transparent;
+  text-align: left;
+}
+.location-page .location-editorial-details-copy .location-section + .location-section {
+  margin-top: 36px;
+  padding-top: 32px;
+  border-top: 1px solid var(--loc-border);
+}
+.location-page .location-booking-section {
+  padding: clamp(28px, 5vw, 64px) !important;
+  margin: 0 0 clamp(40px, 7vw, 95px) !important;
+  border: 1px solid #76515a;
+  background: radial-gradient(ellipse at 50% 0%,#281319,#0e0b0c 70%);
+  scroll-margin-top: 100px;
+}
+.location-page .location-booking-section p:not(.section-kicker) { margin-left: auto !important; margin-right: auto !important; }
+.location-page .location-booking-section .location-primary-button { margin-top: 12px; }
+.location-page .related-location-grid {
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 14px;
+  margin-top: 25px;
+}
+.location-page .related-location {
+  min-height: 110px;
+  padding: 18px 12px;
+  background: #100d0e;
+  border-color: var(--loc-border);
+}
+.location-page .related-location span { font-size: clamp(.8rem, 1.5vw, 1.1rem); overflow-wrap: anywhere; }
+.location-page .related-location small { color: #c3a798; font-size: .64rem; letter-spacing: .08em; }
+@keyframes loc-editorial-enter {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (max-width: 768px) {
+  .location-page .location-hero {
+    min-height: max(520px, 80svh);
+    padding: 105px var(--loc-gutter) 42px;
+  }
+  .location-page .location-hero-overlay {
+    background: linear-gradient(0deg,#050505 0%,rgba(5,5,5,.82) 35%,rgba(5,5,5,.22) 88%);
+  }
+  .location-page .location-hero .location-hero-content h1 { font-size: clamp(26px, 6vw, 40px); }
+  .location-page .location-hero h1 span { font-size: 1.2em; }
+  .location-page .location-hero-actions { gap: 8px 18px; }
+  .location-page .location-overview-strip { padding: 16px 0; }
+  .location-page .location-overview-strip > div { padding: 4px 10px; }
+  .location-page .location-overview-strip strong { font-size: .78rem; }
+  .location-page .location-overview-strip > div > span { font-size: .58rem; letter-spacing: .08em; }
+  .location-page .location-editorial-intro,
+  .location-page .location-editorial-details,
+  .location-page .location-editorial-pair { grid-template-columns: minmax(0,1fr); gap: 22px; }
+  .location-page main .location-image-break img,
+  .location-page .location-editorial-portrait img { height: clamp(270px, 100vw, 430px); }
+  .location-page .location-editorial-details-copy { grid-row: 1; }
+  .location-page .related-location-grid { grid-template-columns: 1fr; gap: 10px; }
+  .location-page .related-location { min-height: 82px; }
+}
+@media (max-width: 360px) {
+  .location-page .location-overview-strip { grid-template-columns: 1fr; gap: 12px; }
+  .location-page .location-overview-strip > div { border: 0; padding: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .location-page .location-hero .location-hero-content { animation: none; }
+  .location-page main .location-image-break img,
+  .location-page .location-editorial-portrait img,
+  .location-page .location-primary-button { transition: none; }
+  .location-page main .location-image-break:hover img,
+  .location-page .location-editorial-portrait:hover img,
+  .location-page .location-primary-button:hover { transform: none; }
+}
