@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { BrowserRouter, Routes, Route, Link, useLocation } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Link, matchPath, useLocation } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
 
 import PageTransition from './components/PageTransition';
@@ -27,8 +27,9 @@ function NotFound() {
       <meta name="robots" content="noindex, follow" />
       <style>{`
         .tt-not-found {
-          min-height: 65vh;
-          padding: 135px 24px 80px;
+          min-height: 100vh;
+          min-height: 100svh;
+          padding: clamp(24px, 6vh, 60px) 24px;
           box-sizing: border-box;
           display: grid;
           place-items: center;
@@ -183,9 +184,18 @@ function NotFound() {
   );
 }
 
+// Match the existing React routes; unknown paths render the standalone 404.
+const SITE_ROUTES = [
+  '/', '/about', '/experiences', '/protocol', '/gallery',
+  '/guides', '/application', '/rates',
+];
+
 export function AppContent() {
   const location = useLocation();
   const isUnderagePage = location.pathname.replace(/\/+$/, '') === '/underage';
+  const showSiteChrome = !isUnderagePage && SITE_ROUTES.some((path) =>
+    matchPath({ path, end: true }, location.pathname)
+  );
   const [ageVerified, setAgeVerified] = useState(false);
 
   useEffect(() => {
@@ -209,7 +219,7 @@ export function AppContent() {
           ? { visibility: 'hidden', pointerEvents: 'none' }
           : undefined}
       >
-      {!isUnderagePage && <Navbar />}
+      {showSiteChrome && <Navbar />}
 
       <AnimatePresence mode="wait">
         <Routes location={location} key={location.pathname}>
@@ -304,8 +314,8 @@ export function AppContent() {
         </Routes>
       </AnimatePresence>
 
-      {!isUnderagePage && <FourthSection />}
-      {!isUnderagePage && <Footer />}
+      {showSiteChrome && <FourthSection />}
+      {showSiteChrome && <Footer />}
       </div>
     </>
   );
