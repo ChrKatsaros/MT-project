@@ -21,7 +21,6 @@ function Application() {
 
   const [contactMethod, setContactMethod] = useState('');
   const [preferredLocation, setPreferredLocation] = useState('');
-  const [locationLocked, setLocationLocked] = useState(false);
 
   /* LOCATION LOGIC */
 
@@ -32,10 +31,8 @@ function Application() {
 
     if (normalizedLocation && BOOKING_LOCATIONS[normalizedLocation]) {
       setPreferredLocation(BOOKING_LOCATIONS[normalizedLocation]);
-      setLocationLocked(true);
     } else {
       setPreferredLocation('');
-      setLocationLocked(false);
     }
   }, [routerLocation.search]);
 
@@ -402,33 +399,21 @@ function Application() {
 
             {/* BOOKING LOCATION */}
 
-            {locationLocked ? (
-              <div className="selected-booking-location">
-                <span>Preferred location</span>
-                <strong>{preferredLocation}</strong>
-
-                <input
-                  type="hidden"
-                  name="preferred_booking_location"
-                  value={preferredLocation}
-                />
-              </div>
-            ) : (
-              <div className="booking-location-wrapper">
-                <select
-                  name="preferred_booking_location"
-                  required
-                  value={preferredLocation}
-                  onChange={(e) => setPreferredLocation(e.target.value)}
-                >
-                  <option value="">Preferred location / visiting date *</option>
-                  <option value="Bournemouth">Bournemouth</option>
-                  <option value="Southampton">Southampton</option>
-                  <option value="Portsmouth">Portsmouth</option>
-                  <option value="Flexible / Other">Flexible / Other</option>
-                </select>
-              </div>
-            )}
+            <div className="booking-location-wrapper">
+              <select
+                name="preferred_booking_location"
+                aria-label="Preferred location / visiting date"
+                required
+                value={preferredLocation}
+                onChange={(e) => setPreferredLocation(e.target.value)}
+              >
+                <option value="">Preferred location / visiting date *</option>
+                <option value="Bournemouth">Bournemouth</option>
+                <option value="Southampton">Southampton</option>
+                <option value="Portsmouth">Portsmouth</option>
+                <option value="Flexible / Other">Flexible / Other</option>
+              </select>
+            </div>
 
             {/* BOOKING DATES */}
 
