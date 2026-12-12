@@ -789,13 +789,16 @@ body {
   border-color: #b69a89;
 }
 .location-page .location-hero-actions .location-primary-button {
-  background: #e8d7ce;
-  color: #180e11;
-  border-color: #e8d7ce;
+  background: rgba(255, 255, 255, 0.08);
+  color: #f7f5f2;
+  border-color: rgba(255, 255, 255, 0.58);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
 }
 .location-page .location-hero-actions .location-primary-button:hover {
-  background: white;
-  color: #180e11;
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.85);
 }
 .location-page .location-explore-link {
   display: inline-flex;
@@ -846,6 +849,7 @@ body {
 }
 .location-page .location-overview-strip a { color: inherit; text-decoration: none; }
 .location-page .location-overview-strip a:hover { text-decoration: underline; }
+.location-page .location-overview-strip a svg { display: inline-block; vertical-align: -0.08em; margin-left: 2px; }
 .location-page .location-editorial-intro,
 .location-page .location-editorial-details {
   display: grid;
@@ -965,8 +969,8 @@ body {
 .location-page .location-booking-section {
   padding: clamp(28px, 5vw, 64px) !important;
   margin: 0 0 clamp(40px, 7vw, 95px) !important;
-  border: 1px solid #76515a;
-  background: radial-gradient(ellipse at 50% 0%,#281319,#0e0b0c 70%);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: #0c0b0c;
   scroll-margin-top: 100px;
 }
 .location-page .location-booking-section p:not(.section-kicker) { margin-left: auto !important; margin-right: auto !important; }

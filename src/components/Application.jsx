@@ -572,7 +572,7 @@ function Application() {
                 className="app-rates-reminder-link"
               >
                 View Session Rates
-                <span aria-hidden="true">↗</span>
+                <span aria-hidden="true"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" focusable="false" style={{ display: 'inline-block', verticalAlign: '-0.08em' }}><path d="M3 13 13 3M5 3h8v8" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
               </a>
             </div>
 
