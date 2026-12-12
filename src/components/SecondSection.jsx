@@ -5,10 +5,10 @@ import { Link } from 'react-router-dom';
 function SecondSection() {
   return (
     <section className="second-section">
-      <h1 className="section-title">
+      <h2 className="section-title">
         <span>D</span>esigned for those seeking <span>control</span>,{' '}
         <span>intensity</span>, and <span>immersion</span>
-      </h1>
+      </h2>
 
       {/* EXPERIENCE TITLES */}
       <div className="experience-list">
