@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-tt-age-pending>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -258,9 +258,34 @@
         }
       }
     </style>
+    <!-- Share the React site's age-confirmation state for this browser tab. -->
+    <link rel="stylesheet" href="/location-age-gate.css" />
+    <script>
+      try {
+        if (sessionStorage.getItem('tabitha-age-verified') === 'true') {
+          document.documentElement.removeAttribute('data-tt-age-pending');
+        }
+      } catch (_) {}
+    </script>
+    <script src="/location-age-gate.js" defer></script>
   </head>
 
   <body class="southampton-static">
+    <div class="tt-location-age-gate" role="dialog" aria-modal="true" aria-labelledby="tt-age-title">
+      <div class="tt-age-box">
+        <span class="tt-age-badge">18+</span>
+        <h2 id="tt-age-title">Adults Only</h2>
+        <p>This website contains adult-oriented content intended only for visitors who are 18 years of age or older.</p>
+        <p class="tt-age-small">By entering this website, you confirm that you are at least 18 years old and legally permitted to view adult material in your location.</p>
+        <div class="tt-age-buttons">
+          <button type="button" class="tt-age-enter" data-tt-age-enter>I am Over 18</button>
+          <button type="button" class="tt-age-leave" data-tt-age-leave>I am Under 18</button>
+        </div>
+        <noscript><p>JavaScript is required to confirm your age. <a href="/underage">Leave website</a>.</p></noscript>
+      </div>
+    </div>
+
+
     <!-- ======================================
        PAGE LOADER
   ====================================== -->
