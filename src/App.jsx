@@ -206,6 +206,10 @@ export function AppContent() {
     }
   }, []);
 
+  // Render the restricted screen independently of page transitions and site chrome.
+  // This also prevents the outgoing page from lingering during an age refusal.
+  if (isUnderagePage) return <Underage />;
+
   return (
     <>
       {!isUnderagePage && !ageVerified && (
@@ -295,14 +299,6 @@ export function AppContent() {
             }
           />
 
-          <Route
-            path="/underage"
-            element={
-              <PageTransition>
-                <Underage />
-              </PageTransition>
-            }
-          />
           <Route
             path="*"
             element={

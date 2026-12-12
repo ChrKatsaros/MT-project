@@ -5,118 +5,114 @@ function Underage() {
       <meta name="robots" content="noindex, follow" />
       <style>{`
         .tt-restricted {
-          min-height: 100vh;
-          min-height: 100svh;
+          position: fixed;
+          inset: 0;
+          z-index: 2147483647;
           box-sizing: border-box;
-          display: grid;
-          place-items: center;
-          padding: clamp(24px, 6vw, 64px);
+          overflow: auto;
+          overscroll-behavior: contain;
           background: #0a0a0a;
           color: #f1ece8;
           text-align: center;
         }
-        .tt-restricted__content { width: min(100%, 560px); }
+        .tt-restricted__frame {
+          box-sizing: border-box;
+          min-height: 100vh;
+          min-height: 100dvh;
+          display: flex;
+          flex-direction: column;
+          padding: 28px 24px;
+          padding: max(28px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+        }
+        .tt-restricted__content {
+          width: min(100%, 520px);
+          margin: auto;
+        }
         .tt-restricted__eyebrow {
           margin: 0 0 24px;
           color: #c3a798;
-          font: 500 0.7rem/1.5 'Inter', sans-serif;
+          font: 500 .68rem/1.5 'Inter', sans-serif;
           letter-spacing: .24em;
           text-transform: uppercase;
         }
         .tt-restricted__seal {
+          position: relative;
+          display: grid;
+          place-items: center;
+          width: clamp(120px, 32vw, 160px);
+          aspect-ratio: 1;
+          margin: 0 auto clamp(24px, 5vh, 36px);
+        }
+        .tt-restricted__seal svg {
+          position: absolute;
+          inset: 0;
           display: block;
-          width: clamp(146px, 36vw, 210px);
-          height: auto;
-          margin: 0 auto 30px;
-          overflow: visible;
-          color: #b69a89;
+          width: 100%;
+          height: 100%;
         }
         .tt-restricted__ring {
-          stroke-dasharray: 440;
+          stroke-dasharray: 100;
           stroke-dashoffset: 0;
-          animation: tt-restricted-draw 1.25s 1.65s ease-in-out both;
+          animation: tt-restricted-draw 1.65s .15s cubic-bezier(.25,.65,.3,1) both;
         }
-        .tt-restricted__left,
-        .tt-restricted__right {
-          animation-duration: 1.45s;
-          animation-delay: 1.65s;
-          animation-timing-function: cubic-bezier(.22,.7,.25,1);
-          animation-fill-mode: both;
-        }
-        .tt-restricted__left { animation-name: tt-restricted-left; }
-        .tt-restricted__right { animation-name: tt-restricted-right; }
         .tt-restricted__number {
-          fill: #f1ece8;
-          font: 500 41px 'Cinzel', Georgia, serif;
+          color: #f1ece8;
+          font: 500 clamp(2.4rem, 9vw, 3.25rem)/1 'Cinzel', Georgia, serif;
+          letter-spacing: -.035em;
         }
         .tt-restricted h1 {
-          margin: 0 0 16px;
+          margin: 0 0 14px;
           color: #f1ece8;
-          font: 500 clamp(1.65rem, 5vw, 2.5rem)/1.3 'Cinzel', serif;
+          font: 500 clamp(1.5rem, 5vw, 2.4rem)/1.3 'Cinzel', serif;
         }
         .tt-restricted__description {
-          max-width: 380px;
+          max-width: 360px;
           margin: 0 auto;
           color: #c5bdb8;
-          font: 400 .96rem/1.8 'Inter', sans-serif;
+          font: 400 .92rem/1.8 'Inter', sans-serif;
+          overflow-wrap: break-word;
         }
         .tt-restricted__rule {
           display: block;
-          width: 48px;
+          width: 40px;
           height: 1px;
-          margin: 30px auto 0;
+          margin: 26px auto 0;
           background: #702537;
         }
         @keyframes tt-restricted-draw {
-          from { stroke-dashoffset: 440; }
+          from { stroke-dashoffset: 100; }
           to { stroke-dashoffset: 0; }
         }
-        @keyframes tt-restricted-left {
-          from { transform: translateX(-11px); opacity: .35; }
-          to { transform: translateX(0); opacity: 1; }
-        }
-        @keyframes tt-restricted-right {
-          from { transform: translateX(11px); opacity: .35; }
-          to { transform: translateX(0); opacity: 1; }
+        @media (max-height: 480px) and (orientation: landscape) {
+          .tt-restricted__seal { width: 96px; margin-bottom: 16px; }
+          .tt-restricted__number { font-size: 2rem; }
+          .tt-restricted__eyebrow { margin-bottom: 12px; }
+          .tt-restricted__rule { margin-top: 16px; }
         }
         @media (prefers-reduced-motion: reduce) {
-          .tt-restricted__ring,
-          .tt-restricted__left,
-          .tt-restricted__right { animation: none; }
+          .tt-restricted__ring { animation: none; }
         }
       `}</style>
       <main className="tt-restricted">
-        <div className="tt-restricted__content">
-          <p className="tt-restricted__eyebrow">Age restriction</p>
-          <svg
-            className="tt-restricted__seal"
-            viewBox="0 0 180 180"
-            fill="none"
-            aria-hidden="true"
-            focusable="false"
-          >
-            <circle cx="90" cy="90" r="79" stroke="#702537" strokeOpacity=".85" />
-            <circle className="tt-restricted__ring" cx="90" cy="90" r="70"
-              stroke="currentColor" strokeWidth="1.2" transform="rotate(-90 90 90)" />
-            <g stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round">
-              <g className="tt-restricted__left">
-                <path d="M75 41H51V139H75M59 49V131M67 49V131" />
-                <path d="M51 58H75M51 122H75" strokeOpacity=".45" />
-              </g>
-              <g className="tt-restricted__right">
-                <path d="M105 41H129V139H105M121 49V131M113 49V131" />
-                <path d="M105 58H129M105 122H129" strokeOpacity=".45" />
-              </g>
-            </g>
-            <rect x="48" y="66" width="84" height="48" rx="2" fill="#0a0a0a" stroke="#b69a89" strokeOpacity=".7" />
-            <text className="tt-restricted__number" x="90" y="103" textAnchor="middle">18+</text>
-          </svg>
-          <h1>Access Restricted</h1>
-          <p className="tt-restricted__description">
-            You must be at least 18 years old to access this website.
-            Please close this page.
-          </p>
-          <span className="tt-restricted__rule" aria-hidden="true" />
+        <div className="tt-restricted__frame">
+          <div className="tt-restricted__content">
+            <p className="tt-restricted__eyebrow">Age restriction</p>
+            <div className="tt-restricted__seal" aria-hidden="true">
+              <svg viewBox="0 0 160 160" fill="none" focusable="false">
+                <circle cx="80" cy="80" r="77" stroke="#b69a89" strokeOpacity=".16" />
+                <circle className="tt-restricted__ring" cx="80" cy="80" r="77"
+                  pathLength="100" stroke="#b69a89" strokeWidth="1.1"
+                  strokeLinecap="round" transform="rotate(-90 80 80)" />
+              </svg>
+              <span className="tt-restricted__number">18+</span>
+            </div>
+            <h1>Access Restricted</h1>
+            <p className="tt-restricted__description">
+              You must be at least 18 years old to access this website.
+              Please close this page.
+            </p>
+            <span className="tt-restricted__rule" aria-hidden="true" />
+          </div>
         </div>
       </main>
     </>
