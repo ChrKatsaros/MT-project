@@ -49,17 +49,17 @@ import gallery27 from '../assets/gallery27.webp';
 const featuredPortraits = [
   {
     image: gallery25,
-    alt: 'Portrait of Mistress Tabitha Thorne',
+    alt: 'Mistress Tabitha Thorne — featured portrait from her private gallery',
     className: 'featured-portrait-left',
   },
   {
     image: gallery26,
-    alt: 'Close portrait of Mistress Tabitha Thorne',
+    alt: 'Close-up portrait of Mistress Tabitha Thorne',
     className: 'featured-portrait-main',
   },
   {
     image: gallery27,
-    alt: 'Mistress Tabitha Thorne portrait',
+    alt: 'Mistress Tabitha Thorne — private gallery portrait',
     className: 'featured-portrait-right',
   },
 ];
@@ -226,7 +226,7 @@ function Gallery() {
               <div className="gallery-card" key={image}>
                 <img
                   src={image}
-                  alt={`Mistress Tabitha Thorne private gallery image ${index + 1}`}
+                  alt={`Mistress Tabitha Thorne — private portrait collection, photograph ${index + 1}`}
                   loading="lazy"
                 />
               </div>
