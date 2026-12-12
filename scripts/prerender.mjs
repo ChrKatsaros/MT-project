@@ -261,10 +261,10 @@ async function prerender() {
   );
 
   const galleryImages = [...galleryHtml.matchAll(
-    /<img\\b[^>]*\\bsrc=["']([^"']+)["'][^>]*>/gi
+    /<img\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi
   )]
     .map((match) => match[1])
-    .filter((src) => /\\.(?:avif|webp|png|jpe?g)(?:[?#]|$)/i.test(src))
+    .filter((src) => /\.(?:avif|webp|png|jpe?g)(?:[?#]|$)/i.test(src))
     .map((src) => new URL(src, 'https://www.tabithathorne.co.uk').href);
 
   const imagePages = [
@@ -290,9 +290,9 @@ async function prerender() {
         `    <image:image><image:loc>${escapeXml(url)}</image:loc></image:image>`
       ),
       '  </url>',
-    ].join('\\n')),
+    ].join('\n')),
     '</urlset>',
-  ].join('\\n');
+  ].join('\n');
 
   await fs.writeFile(
     path.join(distDir, 'image-sitemap.xml'),
