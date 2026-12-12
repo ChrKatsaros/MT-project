@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://www.tabithathorne.co.uk/sitemap.xml
+Sitemap: https://www.tabithathorne.co.uk/image-sitemap.xml
