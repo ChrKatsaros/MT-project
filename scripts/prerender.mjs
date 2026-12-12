@@ -240,7 +240,7 @@ async function prerender() {
 
     finalHtml = finalHtml.replace(
       '<div id="root"></div>',
-      `<div id="root">${bodyHtml}</div>`
+      `<div id="root" data-prerendered-path="${route}">${bodyHtml}</div>`
     );
 
     const outputPath = getOutputPath(route);

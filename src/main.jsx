@@ -46,7 +46,15 @@ const app = (
  * so React creates the application normally.
  */
 
-if (rootElement.hasChildNodes()) {
+// A fallback document may belong to a different route (for example a 404
+// or a legacy hash URL). Do not hydrate unrelated prerendered markup.
+const normalizePath = (pathname) => pathname.replace(/\/+$/, '') || '/';
+const prerenderedPath = rootElement.dataset.prerenderedPath;
+const matchesRoute =
+  !prerenderedPath ||
+  normalizePath(prerenderedPath) === normalizePath(window.location.pathname);
+
+if (rootElement.hasChildNodes() && matchesRoute) {
   hydrateRoot(rootElement, app);
 } else {
   createRoot(rootElement).render(app);
