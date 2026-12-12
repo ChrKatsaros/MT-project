@@ -56,19 +56,24 @@
    SMALL TITLE
 ========================= */
 
-.header-container .small-title {
+.small-title {
   display: block;
 
   margin-bottom: 0.7rem;
 
-  color: #f7eee7;
-  font-family: 'Inter', sans-serif;
-  font-size: clamp(0.72rem, 1vw, 1rem);
-  font-weight: 600;
-  letter-spacing: 0.16em;
+  color: #000;
+
+  font-size: clamp(0.78rem, 1.15vw, 1.175rem);
+
+  font-weight: 800;
+
+  letter-spacing: clamp(0.08rem, 0.05vw, 0.12rem);
+
   line-height: 1.4;
+
   text-transform: uppercase;
-  text-shadow: 0 1px 5px rgba(0, 0, 0, 0.65);
+
+  opacity: 0.9;
 }
 
 /* =========================
@@ -95,17 +100,18 @@
    DESCRIPTION
 ========================= */
 
-.header-container .description {
+.description {
   margin: 0 0 1.875rem;
 
-  color: #f7eee7;
-  font-family: Georgia, 'Times New Roman', serif;
-  font-size: clamp(0.95rem, 1.3vw, 1.15rem);
-  font-weight: 400;
-  letter-spacing: 0.06em;
-  line-height: 1.3;
+  font-size: clamp(0.75rem, 1vw, 0.9rem);
+
+  letter-spacing: 0.09375rem;
+
+  line-height: 1.5;
+
   font-style: italic;
-  text-shadow: 0 1px 5px rgba(0, 0, 0, 0.65);
+
+  opacity: 0.82;
 }
 
 /* =========================
@@ -186,18 +192,18 @@
     width: min(88%, 30rem);
   }
 
-  .header-container .small-title {
+  .small-title {
     font-size: 0.8rem;
 
-    letter-spacing: 0.16em;
+    letter-spacing: 0.1rem;
   }
 
   .main-title {
     font-size: clamp(2.7rem, 5.5vw, 3.3rem);
   }
 
-  .header-container .description {
-    font-size: 1rem;
+  .description {
+    font-size: 0.82rem;
   }
 
   .shop-button {
@@ -233,7 +239,7 @@
     width: min(42%, 30rem);
   }
 
-  .header-container .small-title {
+  .small-title {
     font-size: 0.78rem;
   }
 
@@ -241,8 +247,8 @@
     font-size: clamp(2.6rem, 4vw, 3.2rem);
   }
 
-  .header-container .description {
-    font-size: 0.98rem;
+  .description {
+    font-size: 0.8rem;
   }
 
   .shop-button {
@@ -279,10 +285,10 @@
     max-width: 27rem;
   }
 
-  .header-container .small-title {
+  .small-title {
     font-size: 0.72rem;
 
-    letter-spacing: 0.15em;
+    letter-spacing: 0.08rem;
 
     margin-bottom: 0.55rem;
   }
@@ -295,8 +301,8 @@
     margin-bottom: 0.7rem;
   }
 
-  .header-container .description {
-    font-size: 0.96rem;
+  .description {
+    font-size: 0.78rem;
 
     margin-bottom: 1.4rem;
   }
@@ -328,18 +334,18 @@
     width: auto;
   }
 
-  .header-container .small-title {
-    font-size: 0.68rem;
+  .small-title {
+    font-size: 0.66rem;
 
-    letter-spacing: 0.14em;
+    letter-spacing: 0.065rem;
   }
 
   .main-title {
     font-size: clamp(1.85rem, 9vw, 2.2rem);
   }
 
-  .header-container .description {
-    font-size: 0.94rem;
+  .description {
+    font-size: 0.74rem;
   }
 
   .shop-button {
