@@ -56,7 +56,7 @@ function AgeWarning({ onVerified }) {
       <div className="age-warning-box">
         <span className="warning-badge">18+</span>
 
-        <h1>Adults Only</h1>
+        <h2>Adults Only</h2>
 
         <p>
           This website contains adult-oriented content intended only for
