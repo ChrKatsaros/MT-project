@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { useLocation } from 'react-router-dom';
 import logo from '../assets/logo.png';
 
 /* =========================================
@@ -130,6 +131,7 @@ function collectPageAssets(root) {
 ========================================= */
 
 function PageTransition({ children }) {
+  const { pathname, hash } = useLocation();
   const pageRef = useRef(null);
   const [isReady, setIsReady] = useState(false);
 
@@ -207,6 +209,32 @@ function PageTransition({ children }) {
     };
   }, []);
 
+  const handleLoaderExit = () => {
+    // The homepage must finish mounting and loading before scrolling.
+    // Ignore stale transitions and leave all other navigation unchanged.
+    if (
+      pathname !== '/' ||
+      hash !== '#booking-options' ||
+      window.location.pathname !== '/' ||
+      window.location.hash !== '#booking-options'
+    ) {
+      return;
+    }
+
+    const bookingSection = document.querySelector('.booking-options');
+
+    if (bookingSection) {
+      const reducedMotion = window.matchMedia(
+        '(prefers-reduced-motion: reduce)'
+      ).matches;
+
+      bookingSection.scrollIntoView({
+        behavior: reducedMotion ? 'instant' : 'smooth',
+        block: 'start',
+      });
+    }
+  };
+
   return (
     <>
       {/* PAGE CONTENT */}
@@ -224,7 +252,7 @@ function PageTransition({ children }) {
       </motion.div>
 
       {/* WHITE LOADING SCREEN */}
-      <AnimatePresence>
+      <AnimatePresence onExitComplete={handleLoaderExit}>
         {!isReady && (
           <motion.div
             key="page-loader"
