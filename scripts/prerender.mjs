@@ -212,14 +212,14 @@ async function prerender() {
       (route === '/' ? '/' : route);
 
     finalHtml = finalHtml.replace(
-      /<link\\b(?=[^>]*\\brel=["']canonical["'])[^>]*>/gi,
+      /<link\b(?=[^>]*\brel=["']canonical["'])[^>]*>/gi,
       ''
     );
 
     const canonicalTag = `<link rel="canonical" href="${canonicalUrl}" />`;
 
     const pageHeadHtml = headHtml
-      .replace(/<link\\b(?=[^>]*\\brel=["']canonical["'])[^>]*>/gi, '');
+      .replace(/<link\b(?=[^>]*\brel=["']canonical["'])[^>]*>/gi, '');
 
     finalHtml = finalHtml.replace(
       '</head>',
