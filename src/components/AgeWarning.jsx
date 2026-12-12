@@ -4,47 +4,55 @@ import './ageWarning.css';
 
 const AGE_VERIFIED_KEY = 'tabitha-age-verified';
 
-function AgeWarning() {
+function AgeWarning({ onVerified }) {
   const navigate = useNavigate();
 
-  /*
-   * Start hidden so the prerendered HTML and the
-   * browser's first render are identical.
-   */
-  const [showWarning, setShowWarning] = useState(false);
   const [fadeOut, setFadeOut] = useState(false);
 
   useEffect(() => {
-    const isVerified = sessionStorage.getItem(AGE_VERIFIED_KEY) === 'true';
+    // Lock both scrolling roots, including touch scrolling on iOS.
+    const html = document.documentElement;
+    const body = document.body;
+    const previousHtmlOverflow = html.style.overflow;
+    const previousBodyOverflow = body.style.overflow;
+    const previousBodyTouchAction = body.style.touchAction;
+    html.style.overflow = 'hidden';
+    body.style.overflow = 'hidden';
+    body.style.touchAction = 'none';
 
-    if (!isVerified) {
-      setShowWarning(true);
-    }
+    return () => {
+      html.style.overflow = previousHtmlOverflow;
+      body.style.overflow = previousBodyOverflow;
+      body.style.touchAction = previousBodyTouchAction;
+    };
   }, []);
 
   const handleEnter = () => {
-    sessionStorage.setItem(AGE_VERIFIED_KEY, 'true');
+    try {
+      sessionStorage.setItem(AGE_VERIFIED_KEY, 'true');
+    } catch {
+      // Allow entry even when browser storage is unavailable.
+    }
 
     setFadeOut(true);
 
     setTimeout(() => {
-      setShowWarning(false);
-      setFadeOut(false);
+      onVerified();
     }, 500);
   };
 
   const handleLeave = () => {
-    sessionStorage.removeItem(AGE_VERIFIED_KEY);
+    try {
+      sessionStorage.removeItem(AGE_VERIFIED_KEY);
+    } catch {
+      // Storage may be disabled.
+    }
 
     navigate('/underage');
   };
 
-  if (!showWarning) {
-    return null;
-  }
-
   return (
-    <div className={`age-warning-overlay ${fadeOut ? 'fade-out' : ''}`}>
+    <div className={`age-warning-overlay ${fadeOut ? 'fade-out' : ''}`} role="dialog" aria-modal="true" aria-label="Age verification">
       <div className="age-warning-box">
         <span className="warning-badge">18+</span>
 
