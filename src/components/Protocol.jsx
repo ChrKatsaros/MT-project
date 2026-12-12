@@ -14,7 +14,7 @@ function Protocol() {
 
       <meta
         name="description"
-        content="Read the protocol and expectations for private appointments with Mistress Tabitha Thorne, including discretion, conduct, preparation, punctuality and respectful communication."
+        content="Read Mistress Tabitha Thorne's appointment protocol, covering discretion, conduct, preparation, punctuality and respectful communication."
       />
 
       <meta name="robots" content="index, follow" />
