@@ -59,7 +59,7 @@ function Rates() {
 
       <meta name="robots" content="index, follow" />
 
-      <link rel="canonical" href="https://www.tabithathorne.co.uk/rates" />
+      <link rel="canonical" href="https://www.tabithathorne.co.uk/rates/" />
 
       <meta
         property="og:title"
