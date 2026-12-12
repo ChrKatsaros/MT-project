@@ -13,7 +13,7 @@ function Experiences() {
 
       <meta
         name="description"
-        content="Explore private BDSM experiences with Mistress Tabitha Thorne, including psychological domination, power exchange, ritual, obedience and immersive luxury dynamics."
+        content="Explore private BDSM experiences with Mistress Tabitha Thorne, including psychological domination, power exchange, ritual and obedience."
       />
 
       <meta name="robots" content="index, follow" />
