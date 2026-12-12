@@ -223,7 +223,7 @@ async function prerender() {
 
     finalHtml = finalHtml.replace(
       '</head>',
-      `\\n${canonicalTag}\\n</head>`
+      `\n${canonicalTag}\n</head>`
     );
 
     /* INSERT PAGE-SPECIFIC HEAD DATA */
