@@ -202,10 +202,34 @@ async function prerender() {
     let finalHtml =
       route === '/' ? originalTemplate : removeDefaultSeo(originalTemplate);
 
+    /*
+     * Set a single canonical in the generated HTML head for every route.
+     * This is deterministic even when React changes how it hoists <link>
+     * metadata during server rendering.
+     */
+    const canonicalUrl =
+      'https://www.tabithathorne.co.uk' +
+      (route === '/' ? '/' : route);
+
+    finalHtml = finalHtml.replace(
+      /<link\\b(?=[^>]*\\brel=["']canonical["'])[^>]*>/gi,
+      ''
+    );
+
+    const canonicalTag = `<link rel="canonical" href="${canonicalUrl}" />`;
+
+    const pageHeadHtml = headHtml
+      .replace(/<link\\b(?=[^>]*\\brel=["']canonical["'])[^>]*>/gi, '');
+
+    finalHtml = finalHtml.replace(
+      '</head>',
+      `\\n${canonicalTag}\\n</head>`
+    );
+
     /* INSERT PAGE-SPECIFIC HEAD DATA */
 
-    if (headHtml.trim()) {
-      finalHtml = finalHtml.replace('</head>', `\n${headHtml}\n</head>`);
+    if (pageHeadHtml.trim()) {
+      finalHtml = finalHtml.replace('</head>', `\n${pageHeadHtml}\n</head>`);
     }
 
     /* INSERT PRERENDERED REACT CONTENT */
