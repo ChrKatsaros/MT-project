@@ -342,7 +342,7 @@ function Navbar() {
 
           <div className="tt-nav__actions">
             <Link
-              to="/rates"
+              to="/rates/"
               className="tt-nav__button tt-nav__button--secondary"
               onClick={closeMenu}
             >
