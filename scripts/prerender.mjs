@@ -250,6 +250,58 @@ async function prerender() {
     console.log(`✓ ${route} → ${path.relative(projectRoot, outputPath)}`);
   }
 
+  /*
+   * Publish an image sitemap using the final, fingerprinted gallery image URLs.
+   * These URLs are read from the generated HTML, so they remain correct after
+   * Vite changes asset hashes on future builds.
+   */
+  const galleryHtml = await fs.readFile(
+    path.join(distDir, 'gallery', 'index.html'),
+    'utf8'
+  );
+
+  const galleryImages = [...galleryHtml.matchAll(
+    /<img\\b[^>]*\\bsrc=["']([^"']+)["'][^>]*>/gi
+  )]
+    .map((match) => match[1])
+    .filter((src) => /\\.(?:avif|webp|png|jpe?g)(?:[?#]|$)/i.test(src))
+    .map((src) => new URL(src, 'https://www.tabithathorne.co.uk').href);
+
+  const imagePages = [
+    { page: '/gallery', images: galleryImages },
+    { page: '/', images: ['https://www.tabithathorne.co.uk/preview.jpg'] },
+    ...['london', 'bournemouth', 'southampton', 'portsmouth'].map((city) => ({
+      page: `/dominatrix-${city}/`,
+      images: [`https://www.tabithathorne.co.uk/location-assets/${city}-hero.webp`],
+    })),
+  ];
+
+  const escapeXml = (value) => value.replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&apos;');
+
+  const imageSitemap = [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">',
+    ...imagePages.map(({ page, images }) => [
+      '  <url>',
+      `    <loc>${escapeXml('https://www.tabithathorne.co.uk' + page)}</loc>`,
+      ...[...new Set(images)].map((url) =>
+        `    <image:image><image:loc>${escapeXml(url)}</image:loc></image:image>`
+      ),
+      '  </url>',
+    ].join('\\n')),
+    '</urlset>',
+  ].join('\\n');
+
+  await fs.writeFile(
+    path.join(distDir, 'image-sitemap.xml'),
+    imageSitemap,
+    'utf8'
+  );
+
+  console.log(`✓ Image sitemap: ${galleryImages.length} gallery images`);
+
   console.log('');
   console.log('✓ Prerendering complete.');
 }
