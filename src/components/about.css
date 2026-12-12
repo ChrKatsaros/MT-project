@@ -786,7 +786,7 @@
 
 .about-page .about-hero-content h1 {
   font-family: 'Cinzel', serif;
-  font-size: clamp(3rem, 5.5vw, 5rem);
+  font-size: clamp(2.5rem, 5vw, 3.5rem);
   font-weight: 500;
   line-height: 1.12;
   letter-spacing: 3px;
