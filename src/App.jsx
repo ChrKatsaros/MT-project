@@ -60,19 +60,27 @@ function NotFound() {
           animation: tt-404-drift 1.8s 1.4s ease-in-out 2;
         }
         .tt-not-found__digit:last-child { animation-delay: 1.65s; }
-        .tt-not-found__compass {
+        .tt-not-found__lock {
           display: block;
-          width: 0.74em;
-          height: 0.74em;
+          width: 0.78em;
+          height: 0.86em;
           flex: 0 0 auto;
           overflow: visible;
           color: #ae6677;
-          transform: rotate(-18deg);
-          animation: tt-404-search 3.2s 1.35s ease-in-out 1;
-          transition: transform 0.55s cubic-bezier(.2,.8,.2,1);
+          filter: drop-shadow(0 0 14px rgba(145, 52, 77, 0.25));
+          animation: tt-404-lock-settle 2.8s 1.35s ease-in-out 2;
         }
-        .tt-not-found__code:hover .tt-not-found__compass {
-          transform: rotate(38deg);
+        .tt-not-found__shackle {
+          transform-box: view-box;
+          transform-origin: 70px 47px;
+          animation: tt-404-lock-click 2.8s 1.35s ease-in-out 2;
+          transition: transform 0.45s cubic-bezier(.2,.8,.2,1);
+        }
+        .tt-not-found__code:hover .tt-not-found__shackle {
+          transform: translateY(-9px) rotate(12deg);
+        }
+        .tt-not-found__keyhole {
+          animation: tt-404-keyhole 2.8s 1.35s ease-in-out 2;
         }
         .tt-not-found h1 {
           margin: 0 0 14px;
@@ -117,21 +125,31 @@ function NotFound() {
           0%, 100% { transform: translateY(0); }
           50% { transform: translateY(-7px); }
         }
-        @keyframes tt-404-search {
-          0%, 100% { transform: rotate(-18deg); }
-          30% { transform: rotate(105deg); }
-          60% { transform: rotate(-65deg); }
-          80% { transform: rotate(22deg); }
+        @keyframes tt-404-lock-click {
+          0%, 12%, 100% { transform: translateY(0) rotate(0); }
+          32%, 53% { transform: translateY(-10px) rotate(12deg); }
+          67% { transform: translateY(0) rotate(0); }
+        }
+        @keyframes tt-404-lock-settle {
+          0%, 58%, 82%, 100% { transform: rotate(0); }
+          65% { transform: rotate(-4deg); }
+          73% { transform: rotate(3deg); }
+        }
+        @keyframes tt-404-keyhole {
+          0%, 35%, 100% { opacity: 0.8; }
+          63%, 76% { opacity: 1; }
         }
         @media (prefers-reduced-motion: reduce) {
           .tt-not-found__digit,
-          .tt-not-found__compass {
+          .tt-not-found__lock,
+          .tt-not-found__shackle,
+          .tt-not-found__keyhole {
             animation: none;
             transition: none;
           }
           .tt-not-found__home,
           .tt-not-found__home span { transition: none; }
-          .tt-not-found__code:hover .tt-not-found__compass { transform: rotate(-18deg); }
+          .tt-not-found__code:hover .tt-not-found__shackle { transform: none; }
           .tt-not-found__home:hover span { transform: none; }
         }
       `}</style>
@@ -140,22 +158,24 @@ function NotFound() {
           <p className="tt-not-found__eyebrow">Error 404 · Page not found</p>
           <div className="tt-not-found__code" aria-hidden="true">
             <span className="tt-not-found__digit">4</span>
-            <svg className="tt-not-found__compass" viewBox="0 0 100 100" fill="none" focusable="false">
-              <circle cx="50" cy="50" r="44" stroke="currentColor" strokeWidth="1.5" />
-              <circle cx="50" cy="50" r="36" stroke="currentColor" strokeWidth="0.6" strokeDasharray="1 5" />
-              <path d="M50 9v8M50 83v8M9 50h8M83 50h8" stroke="currentColor" strokeWidth="1.5" />
-              <path d="M50 20 61 51 50 80 39 49Z" fill="#6f2538" stroke="currentColor" strokeWidth="1.1" />
-              <path d="M50 20 61 51 50 50 39 49Z" fill="#e1bdc5" />
-              <circle cx="50" cy="50" r="3" fill="#f1ece8" />
+            <svg className="tt-not-found__lock" viewBox="0 0 100 110" fill="none" focusable="false">
+              <g className="tt-not-found__shackle">
+                <path d="M30 48V31a20 20 0 0 1 40 0v17" stroke="currentColor" strokeWidth="8" strokeLinecap="round" />
+                <path d="M28 34v-4a22 22 0 0 1 44 0" stroke="#e1bdc5" strokeWidth="1.2" strokeLinecap="round" />
+              </g>
+              <rect x="14" y="46" width="72" height="56" rx="8" fill="#39141f" stroke="#ae6677" strokeWidth="1.8" />
+              <rect x="19" y="51" width="62" height="46" rx="5" stroke="#c89aa6" strokeOpacity="0.55" />
+              <path d="M24 59h12m28 0h12M24 90h12m28 0h12" stroke="#ae6677" strokeWidth="1" strokeLinecap="round" />
+              <path className="tt-not-found__keyhole" d="M50 63a7 7 0 0 0-3.5 13l-2.5 11h12l-2.5-11A7 7 0 0 0 50 63Z" fill="#e1bdc5" />
             </svg>
             <span className="tt-not-found__digit">4</span>
           </div>
-          <h1>Wrong turn. Right website.</h1>
+          <h1>Wrong door, darling.</h1>
           <p className="tt-not-found__description">
-            Even the best explorers lose their way sometimes. The page you were looking for has wandered off.
+            Not every door is yours to open. This page is missing, but Mistress Tabitha Thorne's world awaits back at the beginning.
           </p>
           <Link to="/" className="tt-not-found__home">
-            <span aria-hidden="true">←</span> Back to Home
+            <span aria-hidden="true">←</span> Return to Home
           </Link>
         </div>
       </main>
