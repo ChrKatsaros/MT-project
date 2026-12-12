@@ -110,7 +110,7 @@ function Gallery() {
 
       <meta
         name="description"
-        content="Explore the private gallery of Mistress Tabitha Thorne, featuring a curated visual collection shaped by elegance, control, atmosphere and refined feminine authority."
+        content="Explore Mistress Tabitha Thorne's private gallery, a curated visual collection of elegance, atmosphere and refined feminine authority."
       />
 
       <meta name="robots" content="index, follow" />
