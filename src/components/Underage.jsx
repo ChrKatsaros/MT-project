@@ -18,7 +18,7 @@ function Underage() {
         .tt-restricted__content { width: min(100%, 560px); }
         .tt-restricted__eyebrow {
           margin: 0 0 24px;
-          color: #b8aaa4;
+          color: #c3a798;
           font: 500 0.7rem/1.5 'Inter', sans-serif;
           letter-spacing: .24em;
           text-transform: uppercase;
@@ -29,7 +29,7 @@ function Underage() {
           height: auto;
           margin: 0 auto 30px;
           overflow: visible;
-          color: #ad838b;
+          color: #b69a89;
         }
         .tt-restricted__ring {
           stroke-dasharray: 440;
@@ -65,7 +65,7 @@ function Underage() {
           width: 48px;
           height: 1px;
           margin: 30px auto 0;
-          background: #76515a;
+          background: #702537;
         }
         @keyframes tt-restricted-draw {
           from { stroke-dashoffset: 440; }
@@ -95,7 +95,7 @@ function Underage() {
             aria-hidden="true"
             focusable="false"
           >
-            <circle cx="90" cy="90" r="79" stroke="currentColor" strokeOpacity=".24" />
+            <circle cx="90" cy="90" r="79" stroke="#702537" strokeOpacity=".85" />
             <circle className="tt-restricted__ring" cx="90" cy="90" r="70"
               stroke="currentColor" strokeWidth="1.2" transform="rotate(-90 90 90)" />
             <g stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round">
@@ -108,7 +108,7 @@ function Underage() {
                 <path d="M105 58H129M105 122H129" strokeOpacity=".45" />
               </g>
             </g>
-            <rect x="48" y="66" width="84" height="48" rx="2" fill="#0a0a0a" stroke="#ad838b" strokeOpacity=".7" />
+            <rect x="48" y="66" width="84" height="48" rx="2" fill="#0a0a0a" stroke="#b69a89" strokeOpacity=".7" />
             <text className="tt-restricted__number" x="90" y="103" textAnchor="middle">18+</text>
           </svg>
           <h1>Access Restricted</h1>
