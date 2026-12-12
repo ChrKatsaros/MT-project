@@ -1,5 +1,5 @@
 import React, { useRef } from 'react';
-import { motion, useScroll, useTransform } from 'framer-motion';
+import { motion, useScroll, useSpring, useTransform } from 'framer-motion';
 import { Link } from 'react-router-dom';
 
 import firstSectionIMG1 from '../assets/firstSectionIMG1.webp';
@@ -18,11 +18,19 @@ function FirstSection() {
   });
 
   // Zoom in as the images enter, then gently ease back out as they leave.
-  const scale = useTransform(
+  const targetScale = useTransform(
     scrollYProgress,
     [0, 0.45, 1],
     [1, 1.17, 1.04]
   );
+
+  // Smooth sudden touch-scroll jumps without losing scroll responsiveness.
+  const scale = useSpring(targetScale, {
+    stiffness: 95,
+    damping: 32,
+    mass: 0.65,
+    restDelta: 0.0001,
+  });
 
   return (
     <section ref={sectionRef} className="first-section-container">
