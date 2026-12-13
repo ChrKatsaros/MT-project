@@ -115,43 +115,30 @@
   background: rgba(255, 255, 255, 0.08);
 }
 
-/* =========================
-   LUXURY FADE OUT
-========================= */
-
-.age-warning-overlay.fade-out {
-  animation: tt-age-warning-fade-out 0.5s ease forwards;
-  pointer-events: none;
+/* Fade the dialog itself, never the opaque privacy backdrop. */
+.age-warning-overlay .age-warning-box {
+  animation: tt-age-warning-box-in 0.45s ease-out both;
 }
 
 .age-warning-overlay.fade-out .age-warning-box {
-  animation: tt-age-warning-scale-out 0.5s ease forwards;
+  animation: tt-age-warning-box-out 0.65s ease-in-out both;
+  pointer-events: none;
 }
 
-@keyframes tt-age-warning-fade-out {
-  from {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
-  }
+@keyframes tt-age-warning-box-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
-@keyframes tt-age-warning-scale-out {
-  from {
-    transform: scale(1);
-    opacity: 1;
-  }
-  to {
-    transform: scale(1.03);
-    opacity: 0;
-  }
+@keyframes tt-age-warning-box-out {
+  from { opacity: var(--tt-age-exit-opacity, 1); }
+  to { opacity: 0; }
 }
 
 /* Keep the initial paint dark while the gate is present, even before the
    main stylesheet and fonts finish loading. */
 html:has(.age-warning-overlay) { background: #080808; }
 @media (prefers-reduced-motion: reduce) {
-  .age-warning-overlay.fade-out,
+  .age-warning-overlay .age-warning-box,
   .age-warning-overlay.fade-out .age-warning-box { animation: none; }
 }

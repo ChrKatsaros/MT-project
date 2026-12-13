@@ -6,11 +6,13 @@
   const gate = document.querySelector('.tt-location-age-gate');
   if (!gate) return;
 
+  const box = gate.querySelector('.tt-age-box');
   const enter = gate.querySelector('[data-tt-age-enter]');
   const leave = gate.querySelector('[data-tt-age-leave]');
   const previousInert = new Map();
   let acceptedHere = false;
   let closing = false;
+  let exitTimer = null;
 
   function storedConfirmation() {
     try {
@@ -21,6 +23,8 @@
   }
 
   function showGate() {
+    window.clearTimeout(exitTimer);
+    box?.style.removeProperty('--tt-age-exit-opacity');
     root.setAttribute('data-tt-age-pending', '');
     gate.classList.remove('is-leaving');
     enter.disabled = false;
@@ -37,6 +41,8 @@
   }
 
   function hideGate() {
+    window.clearTimeout(exitTimer);
+    box?.style.removeProperty('--tt-age-exit-opacity');
     root.removeAttribute('data-tt-age-pending');
     for (const [element, wasInert] of previousInert) {
       element.inert = wasInert;
@@ -61,8 +67,16 @@
       hideGate();
       return;
     }
+    if (box) box.style.setProperty('--tt-age-exit-opacity', getComputedStyle(box).opacity);
     gate.classList.add('is-leaving');
-    window.setTimeout(hideGate, 500);
+    exitTimer = window.setTimeout(hideGate, 800);
+  });
+
+  box?.addEventListener('animationend', function (event) {
+    if (closing && gate.classList.contains('is-leaving') &&
+        event.target === box && event.animationName === 'tt-location-age-box-out') {
+      hideGate();
+    }
   });
 
   leave.addEventListener('click', function () {
