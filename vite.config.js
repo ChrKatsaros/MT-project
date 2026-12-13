@@ -13,19 +13,22 @@ function inlineAgeGateStyles() {
     transformIndexHtml: {
       order: 'post',
       handler(html, context) {
-        const staticLink = /<link\\b[^>]*href=["']\\/location-age-gate\\.css["'][^>]*>/i;
-        const isLocation = /[\\/]dominatrix-(london|bournemouth|southampton|portsmouth)[\\/]index\\.html$/.test(context.filename.replace(/\\\\/g, '/'));
-        const isReact = resolve(context.filename) === resolve(process.cwd(), 'index.html');
+        const filename = resolve(context.filename);
+        const isLocation = ['london', 'bournemouth', 'southampton', 'portsmouth']
+          .some(city => filename === resolve(process.cwd(), 'dominatrix-' + city, 'index.html'));
+        const isReact = filename === resolve(process.cwd(), 'index.html');
         if (!isLocation && !isReact) return html;
 
         const css = readFileSync(resolve(process.cwd(), isLocation
           ? 'public/location-age-gate.css'
           : 'src/components/ageWarning.css'), 'utf8');
         // Eliminate the separate request for the standalone location gate.
-        const output = isLocation ? html.replace(staticLink, '') : html;
+        const output = isLocation
+          ? html.replace(/<link\b[^>]*href=["']\/location-age-gate\.css["'][^>]*>/i, '')
+          : html;
         // Put critical gate rules before scripts and external CSS links.
-        return output.replace(/<head\\b[^>]*>/i, match =>
-          match + '\\n    <style id="tt-age-critical-css">\\n' + css + '\\n    </style>'
+        return output.replace(/<head\b[^>]*>/i, match =>
+          match + '\n    <style id="tt-age-critical-css">\n' + css + '\n    </style>'
         );
       },
     },
