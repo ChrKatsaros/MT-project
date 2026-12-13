@@ -7,24 +7,58 @@ function SecondSection() {
 
   useEffect(() => {
     const list = experienceListRef.current;
-    if (!list || typeof IntersectionObserver === 'undefined' ||
-        window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (!list || reducedMotion.matches) return;
 
-    const titles = Array.from(list.querySelectorAll('h3'));
-    const observer = new IntersectionObserver((entries) => {
-      const visible = entries
-        .filter((entry) => entry.isIntersecting)
-        .sort((a, b) => titles.indexOf(a.target) - titles.indexOf(b.target));
+    const pending = new Set(
+      Array.from(list.querySelectorAll('h3')).filter(
+        (title) => !title.classList.contains('experience-revealed')
+      )
+    );
+    let frame = 0;
+    let lastY = window.scrollY;
 
-      visible.forEach(({ target }, index) => {
-        target.style.setProperty('--experience-reveal-delay', `${index * 100}ms`);
-        target.classList.add('experience-revealed');
-        observer.unobserve(target);
-      });
-    }, { threshold: 0.2 });
+    const revealOnScroll = () => {
+      frame = 0;
+      const currentY = window.scrollY;
+      const movingDown = currentY > lastY;
+      lastY = currentY;
 
-    titles.forEach((title) => observer.observe(title));
-    return () => observer.disconnect();
+      // Never consume an animation while the loader or age gate is covering it.
+      if (!movingDown || reducedMotion.matches ||
+          document.visibilityState === 'hidden' ||
+          document.querySelector('.age-warning-overlay, [aria-label="Preparing page"]')) return;
+
+      const viewportHeight = window.visualViewport?.height || window.innerHeight;
+      const viewportTop = window.visualViewport?.offsetTop || 0;
+      const triggerLine = viewportTop + viewportHeight * 0.78;
+      const visibleTop = viewportTop + viewportHeight * 0.15;
+      let index = 0;
+
+      for (const title of pending) {
+        const rect = title.getBoundingClientRect();
+        // Wait until the whole line has entered the central viewing area.
+        if (rect.height > 0 && rect.bottom <= triggerLine && rect.top >= visibleTop) {
+          title.style.setProperty('--experience-reveal-delay', `${Math.min(index++, 2) * 90}ms`);
+          title.classList.add('experience-revealed');
+          pending.delete(title);
+        }
+      }
+
+      if (!pending.size) window.removeEventListener('scroll', onScroll);
+    };
+
+    const onScroll = () => {
+      if (!frame) frame = window.requestAnimationFrame(revealOnScroll);
+    };
+
+    // Do not run on mount: only actual scrolling can trigger a reveal.
+    window.addEventListener('scroll', onScroll, { passive: true });
+
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
   }, []);
 
   return (
