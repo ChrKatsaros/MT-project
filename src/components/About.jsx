@@ -1,12 +1,16 @@
-import React from 'react';
+import React, { useLayoutEffect, useRef } from 'react';
 import './about.css';
 import { Link } from 'react-router-dom';
 
 import backgroundAbout from '../assets/backgroundAbout.webp';
 
 import PortraitLookbook from './PortraitLookbook';
+import { setupAboutMotion } from './aboutMotion';
 
 function About() {
+  const pageRef = useRef(null);
+  useLayoutEffect(() => setupAboutMotion(pageRef.current), []);
+
   return (
     <>
       {/* =========================
@@ -74,7 +78,7 @@ function About() {
           PAGE
       ========================= */}
 
-      <div className="about-page">
+      <div className="about-page" ref={pageRef}>
         {/* =========================
             HERO
         ========================= */}

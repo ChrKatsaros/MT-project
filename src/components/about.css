@@ -835,3 +835,16 @@
     font-size: 0.85rem;
   }
 }
+
+/* ABOUT — editorial motion, scoped to this page. The entire card/table/frame
+   is hidden until its reveal, so no empty borders remain visible. */
+.about-page [data-about-pending] { opacity: 0; }
+@media (prefers-reduced-motion: reduce), print {
+  .about-page [data-about-pending] { opacity: 1 !important; }
+  .about-page [data-about-motion] {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+    animation: none !important;
+  }
+}
