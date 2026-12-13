@@ -87,7 +87,11 @@ function Protocol() {
         // while the preceding section's empty padding still fills the screen.
         // Symmetric thresholds also work when scrolling back upwards.
         // Do not skip, shorten, or cancel reveals based on scroll velocity.
-        const entryDepth = Math.min(height * 0.30, Math.max(height * 0.18, rect.height * 0.45));
+        // On narrow screens the stacked number and generous section spacing
+        // need a deeper entry before the editorial text begins its reveal.
+        const entryDepth = mobile && element.matches('.protocol-editorial-content')
+          ? height * 0.40
+          : Math.min(height * 0.30, Math.max(height * 0.18, rect.height * 0.45));
         if (visible.has(element) ||
             rect.top >= height - entryDepth ||
             rect.bottom <= entryDepth) return;
