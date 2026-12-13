@@ -772,3 +772,18 @@
     font-size: 0.82rem;
   }
 }
+
+
+/* Scroll reveal is progressive enhancement: content stays visible without JS.
+   Keep the existing layout and prevent animation from adding horizontal scroll. */
+.protocol-page {
+  overflow-x: clip;
+}
+@media (prefers-reduced-motion: reduce) {
+  .protocol-page [data-protocol-reveal],
+  .protocol-page .protocol-number {
+    animation: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+}
