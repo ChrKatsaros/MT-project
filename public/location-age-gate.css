@@ -2,6 +2,7 @@
 html[data-tt-age-pending],
 html[data-tt-age-pending] body {
   overflow: hidden;
+  background: #080808;
 }
 
 html[data-tt-age-pending] body > :not(.tt-location-age-gate) {
