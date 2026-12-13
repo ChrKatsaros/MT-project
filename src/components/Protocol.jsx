@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useLayoutEffect, useRef } from 'react';
 import './protocol.css';
 
 import gallery17 from '../assets/gallery17.webp';
@@ -6,7 +6,7 @@ import gallery17 from '../assets/gallery17.webp';
 function Protocol() {
   const pageRef = useRef(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const page = pageRef.current;
     if (!page || typeof Element.prototype.animate !== 'function') return;
 
@@ -15,6 +15,7 @@ function Protocol() {
     const visible = new Set();
     const active = new Map();
     let frame = 0;
+    let readinessObserver = null;
 
     function cancel(element) {
       const animation = active.get(element);
@@ -32,11 +33,28 @@ function Protocol() {
       return element.closest('.protocol-editorial-section')?.querySelector('.protocol-number');
     }
 
-    function reveal(element, x, y, duration, initialOpacity = 0.12) {
+    function hide(element) {
+      element.setAttribute('data-protocol-pending', '');
       cancel(element);
+    }
+
+    function show(element) {
+      element.removeAttribute('data-protocol-pending');
+    }
+
+    const targets = [...new Set(sections.flatMap(element => {
+      const number = companion(element);
+      return number ? [element, number] : [element];
+    }))];
+
+    function reveal(element, x, y, duration) {
+      cancel(element);
+      // Clear the pending state and start the animation in the same frame.
+      // No flash of the final position before the reveal.
+      show(element);
       const animation = element.animate(
         [
-          { transform: `translate3d(${x}px, ${y}px, 0)`, opacity: initialOpacity },
+          { transform: `translate3d(${x}px, ${y}px, 0)`, opacity: 0 },
           { transform: 'translate3d(0, 0, 0)', opacity: 1 },
         ],
         {
@@ -57,15 +75,28 @@ function Protocol() {
       frame = 0;
       if (motionPreference.matches) {
         cancelActive();
+        targets.forEach(show);
         visible.clear();
         return;
       }
 
       // Never consume a reveal underneath the age gate or page loader.
       if (page.closest('[inert]') ||
-          document.querySelector('[aria-label="Preparing page"]')) return;
+          document.querySelector('[aria-label="Preparing page"]')) {
+        if (!readinessObserver && typeof MutationObserver === 'function') {
+          readinessObserver = new MutationObserver(onScroll);
+          readinessObserver.observe(document.body, {
+            subtree: true, childList: true, attributes: true, attributeFilter: ['inert']
+          });
+        }
+        return;
+      }
+      readinessObserver?.disconnect();
+      readinessObserver = null;
 
-      const height = Math.max(window.innerHeight, 1);
+      const height = Math.max(window.visualViewport?.height || window.innerHeight, 1);
+      const top = window.visualViewport?.offsetTop || 0;
+      const bottom = top + height;
       const mobile = window.innerWidth <= 768;
       const travel = mobile ? 64 : 120;
       const duration = mobile ? 1200 : 1400;
@@ -75,11 +106,11 @@ function Protocol() {
         // For vertical accents, allow a little hysteresis to avoid edge flicker.
         const rect = element.getBoundingClientRect();
 
-        if (rect.bottom <= -32 || rect.top >= height + 32) {
+        if (rect.bottom <= top - 32 || rect.top >= bottom + 32) {
           visible.delete(element);
-          cancel(element);
+          hide(element);
           const number = companion(element);
-          if (number) cancel(number);
+          if (number) hide(number);
           return;
         }
 
@@ -93,8 +124,8 @@ function Protocol() {
           ? height * 0.40
           : Math.min(height * 0.30, Math.max(height * 0.18, rect.height * 0.45));
         if (visible.has(element) ||
-            rect.top >= height - entryDepth ||
-            rect.bottom <= entryDepth) return;
+            rect.top >= bottom - entryDepth ||
+            rect.bottom <= top + entryDepth) return;
         visible.add(element);
 
         const direction = element.dataset.protocolReveal;
@@ -103,7 +134,7 @@ function Protocol() {
 
         if (x) {
           const number = companion(element);
-          if (number) reveal(number, -x * 0.48, 0, duration, 0.24);
+          if (number) reveal(number, -x * 0.48, 0, duration);
         }
       });
     }
@@ -113,20 +144,37 @@ function Protocol() {
     }
 
     function onMotionChange() {
+      cancelActive();
+      visible.clear();
       if (motionPreference.matches) {
-        cancelActive();
-        visible.clear();
+        targets.forEach(show);
+      } else {
+        targets.forEach(hide);
       }
+      onScroll();
     }
 
+    // Only hide with JavaScript and supported animation, before browser paint.
+    // Prerendered text remains available to search engines and no-JS visitors.
+    if (!motionPreference.matches) targets.forEach(hide);
+
     window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    window.visualViewport?.addEventListener('resize', onScroll, { passive: true });
+    window.visualViewport?.addEventListener('scroll', onScroll, { passive: true });
     motionPreference.addEventListener?.('change', onMotionChange);
+    onScroll();
 
     return () => {
       window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      window.visualViewport?.removeEventListener('resize', onScroll);
+      window.visualViewport?.removeEventListener('scroll', onScroll);
       motionPreference.removeEventListener?.('change', onMotionChange);
+      readinessObserver?.disconnect();
       if (frame) cancelAnimationFrame(frame);
       cancelActive();
+      targets.forEach(show);
     };
   }, []);
 

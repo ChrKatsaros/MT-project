@@ -787,3 +787,11 @@
     opacity: 1 !important;
   }
 }
+
+/* Hide unrevealed content without changing layout or scroll geometry. */
+.protocol-page [data-protocol-pending] {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .protocol-page [data-protocol-pending] { opacity: 1 !important; }
+}
