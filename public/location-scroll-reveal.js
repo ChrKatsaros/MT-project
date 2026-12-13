@@ -7,7 +7,7 @@
   const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
   const editorial = Array.from(page.querySelectorAll(
     '.location-editorial-intro > .location-intro, ' +
-    '.location-editorial-pair .location-section-content, ' +
+    '.location-editorial-pair > .location-split-section, ' +
     '.location-editorial-details-copy > .location-section'
   ));
   const ending = Array.from(page.querySelectorAll('.location-booking-section, .related-locations'));
@@ -24,15 +24,9 @@
   let frame = 0;
   let readinessObserver = null;
 
-  function companion(element) {
-    return element.closest('.location-split-section')?.querySelector('.location-section-number');
-  }
-
-  const targets = [...new Set(sections.flatMap(element => {
-    const number = companion(element);
-    if (number) number.dataset.locationReveal = 'number';
-    return number ? [element, number] : [element];
-  }))];
+  // Animate each entire card, including its background, border and number.
+  // Never animate a numbered card's children separately.
+  const targets = sections;
 
   function cancel(element) {
     const animation = active.get(element);
@@ -119,12 +113,16 @@
     const duration = mobile ? 1200 : 1400;
 
     sections.forEach(element => {
-      const rect = element.getBoundingClientRect();
-      if (rect.bottom <= top - 32 || rect.top >= bottom + 32) {
+      // Keep the text-based trigger for numbered cards even though their
+      // complete outer container is what fades and slides into view.
+      const trigger = element.matches('.location-split-section')
+        ? element.querySelector('.location-section-content') || element
+        : element;
+      const rect = trigger.getBoundingClientRect();
+      const bounds = element.getBoundingClientRect();
+      if (bounds.bottom <= top - 32 || bounds.top >= bottom + 32) {
         visible.delete(element);
         hide(element);
-        const number = companion(element);
-        if (number) hide(number);
         return;
       }
 
@@ -141,8 +139,6 @@
       visible.add(element);
       const x = direction === 'right' ? travel : direction === 'left' ? -travel : 0;
       reveal(element, x, x ? 0 : (mobile ? 24 : 36), duration);
-      const number = companion(element);
-      if (number) reveal(number, -x * 0.48, 0, duration);
     });
   }
 
@@ -164,8 +160,6 @@
     visible.add(element);
     cancel(element);
     show(element);
-    const number = companion(element);
-    if (number) { cancel(number); show(number); }
   }
 
   if (!motionPreference.matches) targets.forEach(hide);
