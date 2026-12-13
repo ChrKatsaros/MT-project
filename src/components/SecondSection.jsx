@@ -10,49 +10,53 @@ function SecondSection() {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     if (!list || reducedMotion.matches) return;
 
-    const pending = new Set(
-      Array.from(list.querySelectorAll('h3')).filter(
-        (title) => !title.classList.contains('experience-revealed')
-      )
-    );
+    const titles = Array.from(list.querySelectorAll('h3'));
     let frame = 0;
     let lastY = window.scrollY;
 
     const revealOnScroll = () => {
       frame = 0;
       const currentY = window.scrollY;
+      const moving = currentY !== lastY;
       const movingDown = currentY > lastY;
       lastY = currentY;
 
-      // Never consume an animation while the loader or age gate is covering it.
-      if (!movingDown || reducedMotion.matches ||
+      // Only animate during real scrolling, never behind the age gate or loader.
+      if (!moving || reducedMotion.matches ||
           document.visibilityState === 'hidden' ||
           document.querySelector('.age-warning-overlay, [aria-label="Preparing page"]')) return;
 
       const viewportHeight = window.visualViewport?.height || window.innerHeight;
       const viewportTop = window.visualViewport?.offsetTop || 0;
-      const triggerLine = viewportTop + viewportHeight * 0.78;
-      const visibleTop = viewportTop + viewportHeight * 0.15;
+      const viewportBottom = viewportTop + viewportHeight;
+      const visibleTop = viewportTop + viewportHeight * 0.13;
+      const visibleBottom = viewportTop + viewportHeight * 0.85;
       let index = 0;
 
-      for (const title of pending) {
+      for (const title of (movingDown ? titles : [...titles].reverse())) {
         const rect = title.getBoundingClientRect();
-        // Wait until the whole line has entered the central viewing area.
-        if (rect.height > 0 && rect.bottom <= triggerLine && rect.top >= visibleTop) {
-          title.style.setProperty('--experience-reveal-delay', `${Math.min(index++, 2) * 90}ms`);
+
+        // Rearm only after the line has completely left the viewport.
+        // This avoids flicker and repeated animation during small scroll movements.
+        if (rect.bottom < viewportTop - 8 || rect.top > viewportBottom + 8) {
+          title.classList.remove('experience-revealed');
+          title.style.removeProperty('--experience-reveal-delay');
+          continue;
+        }
+
+        if (!title.classList.contains('experience-revealed') &&
+            rect.height > 0 && rect.bottom <= visibleBottom && rect.top >= visibleTop) {
+          title.style.setProperty('--experience-reveal-delay', `${Math.min(index++, 2) * 120}ms`);
           title.classList.add('experience-revealed');
-          pending.delete(title);
         }
       }
-
-      if (!pending.size) window.removeEventListener('scroll', onScroll);
     };
 
     const onScroll = () => {
       if (!frame) frame = window.requestAnimationFrame(revealOnScroll);
     };
 
-    // Do not run on mount: only actual scrolling can trigger a reveal.
+    // Keep listening so titles can replay when the visitor scrolls back.
     window.addEventListener('scroll', onScroll, { passive: true });
 
     return () => {
