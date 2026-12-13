@@ -83,9 +83,14 @@ function Protocol() {
           return;
         }
 
-        // Trigger as soon as the text enters from either end of the viewport.
+        // Wait until the text reaches the inner viewport, rather than starting
+        // while the preceding section's empty padding still fills the screen.
+        // Symmetric thresholds also work when scrolling back upwards.
         // Do not skip, shorten, or cancel reveals based on scroll velocity.
-        if (visible.has(element) || rect.top >= height || rect.bottom <= 0) return;
+        const entryDepth = Math.min(height * 0.30, Math.max(height * 0.18, rect.height * 0.45));
+        if (visible.has(element) ||
+            rect.top >= height - entryDepth ||
+            rect.bottom <= entryDepth) return;
         visible.add(element);
 
         const direction = element.dataset.protocolReveal;
