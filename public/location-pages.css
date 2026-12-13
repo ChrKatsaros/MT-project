@@ -1072,3 +1072,10 @@ body {
   .location-page .location-editorial-portrait:hover img,
   .location-page .location-primary-button:hover { transform: none; }
 }
+
+/* Match the Protocol page's repeatable, JS-enhanced scroll reveals. */
+.location-page main [data-location-reveal-pending] { opacity: 0; }
+@media (prefers-reduced-motion: reduce), print {
+  .location-page main [data-location-reveal-pending] { opacity: 1 !important; }
+  .location-page main [data-location-reveal] { animation: none !important; transform: none !important; opacity: 1 !important; }
+}
