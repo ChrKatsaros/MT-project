@@ -7,103 +7,78 @@ function SecondSection() {
 
   useEffect(() => {
     const list = experienceListRef.current;
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    if (!list || reducedMotion.matches) return;
+    if (!list || typeof IntersectionObserver !== 'function') return;
 
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const titles = Array.from(list.querySelectorAll('h3'));
+    const inView = new Set();
     const played = new Set();
-    const active = new Map();
-    let frame = 0;
-    let lastY = window.scrollY;
-    let lastTime = performance.now();
+    let readinessObserver = null;
 
-    const clearReveal = (title) => {
+    function clearReveal(title) {
       title.classList.remove('experience-revealed');
-      title.style.removeProperty('--experience-reveal-delay');
-      title.style.removeProperty('--experience-reveal-duration');
-      title.style.removeProperty('--experience-reveal-distance');
-      title.style.removeProperty('--experience-reveal-opacity');
-      active.delete(title);
-    };
+      played.delete(title);
+    }
 
-    const revealOnScroll = (now) => {
-      frame = 0;
-      const currentY = window.scrollY;
-      const delta = currentY - lastY;
-      // Cap the sample interval so the first rapid swipe after a pause
-      // does not appear artificially slow.
-      const elapsed = Math.max(8, Math.min(80, now - lastTime));
-      lastY = currentY;
-      lastTime = now;
+    function stopWaiting() {
+      readinessObserver?.disconnect();
+      readinessObserver = null;
+    }
 
-      if (reducedMotion.matches) {
+    function revealVisible() {
+      if (motion.matches) {
         titles.forEach(clearReveal);
+        stopWaiting();
         return;
       }
-      if (!delta || document.visibilityState === 'hidden' ||
-          document.querySelector('.age-warning-overlay, [aria-label="Preparing page"]')) return;
 
-      const viewportHeight = window.visualViewport?.height || window.innerHeight;
-      if (!viewportHeight) return;
-      const viewportTop = window.visualViewport?.offsetTop || 0;
-      const viewportBottom = viewportTop + viewportHeight;
-      // Express velocity in viewport heights per second for mobile and desktop.
-      const speed = Math.abs(delta) / elapsed * 1000 / viewportHeight;
-      const mode = speed >= 3 ? 3 : speed >= 1.5 ? 2 : speed >= .65 ? 1 : 0;
-      const settings = [
-        { duration: 1400, distance: 22, opacity: .22, delay: 120 },
-        { duration: 1000, distance: 16, opacity: .48, delay: 60 },
-        { duration: 500, distance: 9, opacity: .78, delay: 0 },
-        { duration: 0, distance: 0, opacity: 1, delay: 0 }
-      ][mode];
-      const visibleTop = viewportTop + viewportHeight * (mode >= 2 ? .04 : .13);
-      const visibleBottom = viewportTop + viewportHeight * (mode >= 2 ? .96 : .85);
-      let index = 0;
-
-      for (const title of (delta > 0 ? titles : [...titles].reverse())) {
-        const rect = title.getBoundingClientRect();
-        // Keep the text readable by default. Rearm only outside the viewport.
-        if (rect.bottom < viewportTop - 8 || rect.top > viewportBottom + 8) {
-          if (played.has(title)) {
-            clearReveal(title);
-            played.delete(title);
-          }
-          continue;
-        }
-
-        // If a slow reveal is already running and the user accelerates,
-        // finish it immediately rather than leaving faint text behind.
-        const running = active.get(title);
-        if (running && (now >= running.endsAt || mode >= 3 ||
-            (mode >= 2 && running.mode < 2))) {
-          clearReveal(title);
-        }
-
-        if (played.has(title) || rect.height <= 0 ||
-            rect.bottom > visibleBottom || rect.top < visibleTop) continue;
-
-        played.add(title);
-        if (mode === 3) continue; // Fast swipe: fully visible, no delay.
-
-        const delay = Math.min(index++, 2) * settings.delay;
-        title.style.setProperty('--experience-reveal-delay', `${delay}ms`);
-        title.style.setProperty('--experience-reveal-duration', `${settings.duration}ms`);
-        title.style.setProperty('--experience-reveal-distance', `${settings.distance}px`);
-        title.style.setProperty('--experience-reveal-opacity', String(settings.opacity));
-        title.classList.add('experience-revealed');
-        active.set(title, { mode, endsAt: now + delay + settings.duration });
+      const pending = titles.filter(title => inView.has(title) && !played.has(title));
+      if (!pending.length) {
+        stopWaiting();
+        return;
       }
-    };
 
-    const onScroll = () => {
-      if (!frame) frame = window.requestAnimationFrame(revealOnScroll);
-    };
+      // An intersecting title may still be covered by the age gate or loader.
+      // Wait for those overlays to leave, even if the visitor never scrolls.
+      if (list.closest('[inert]') ||
+          document.querySelector('.age-warning-overlay, [aria-label="Preparing page"]')) {
+        if (!readinessObserver) {
+          readinessObserver = new MutationObserver(revealVisible);
+          readinessObserver.observe(document.body, {
+            subtree: true, childList: true, attributes: true, attributeFilter: ['inert']
+          });
+        }
+        return;
+      }
+      stopWaiting();
 
-    window.addEventListener('scroll', onScroll, { passive: true });
+      pending.forEach(title => {
+        played.add(title);
+        title.classList.add('experience-revealed');
+      });
+    }
+
+    // Observe the stationary heading; its inner span is the only moving part.
+    // No scroll event, velocity test, or direction requirement.
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) {
+          inView.delete(entry.target);
+          clearReveal(entry.target);
+        } else if (entry.intersectionRatio >= 0.12) {
+          inView.add(entry.target);
+        }
+      });
+      revealVisible();
+    }, { threshold: [0, 0.12] });
+
+    titles.forEach(title => observer.observe(title));
+    motion.addEventListener?.('change', revealVisible);
 
     return () => {
-      window.removeEventListener('scroll', onScroll);
-      if (frame) window.cancelAnimationFrame(frame);
+      observer.disconnect();
+      stopWaiting();
+      motion.removeEventListener?.('change', revealVisible);
       titles.forEach(clearReveal);
     };
   }, []);
@@ -117,14 +92,14 @@ function SecondSection() {
 
       {/* EXPERIENCE TITLES */}
       <div className="experience-list" ref={experienceListRef}>
-        <h3>Psychological Domination</h3>
-        <h3>Ritual & Discipline</h3>
-        <h3>Luxury Submission</h3>
-        <h3>Controlled Atmosphere</h3>
-        <h3>Feminine Authority</h3>
-        <h3>Power Exchange</h3>
-        <h3>Subliminal Surrender Trance Breath</h3>
-        <h3>Dinner With Your Mistress</h3>
+        <h3><span>Psychological Domination</span></h3>
+        <h3><span>Ritual & Discipline</span></h3>
+        <h3><span>Luxury Submission</span></h3>
+        <h3><span>Controlled Atmosphere</span></h3>
+        <h3><span>Feminine Authority</span></h3>
+        <h3><span>Power Exchange</span></h3>
+        <h3><span>Subliminal Surrender Trance Breath</span></h3>
+        <h3><span>Dinner With Your Mistress</span></h3>
       </div>
 
       {/* CTA */}
