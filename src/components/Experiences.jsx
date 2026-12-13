@@ -1,10 +1,138 @@
-import React from 'react';
+import React, { useLayoutEffect, useRef } from 'react';
 import './experiences.css';
 
 import gallery2 from '../assets/gallery15.webp';
 import gallery3 from '../assets/gallery11.webp';
 
 function Experiences() {
+  const philosophyRef = useRef(null);
+
+  useLayoutEffect(() => {
+    const section = philosophyRef.current;
+    if (!section || typeof Element.prototype.animate !== 'function') return;
+
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let played = false;
+    let animation = null;
+    let frame = 0;
+    let readinessObserver = null;
+
+    function cancel() {
+      if (animation) {
+        animation.cancel();
+        animation = null;
+      }
+    }
+
+    function show() {
+      section.removeAttribute('data-exp-philosophy-pending');
+    }
+
+    function hide() {
+      section.setAttribute('data-exp-philosophy-pending', '');
+      cancel();
+    }
+
+    function stopWaiting() {
+      readinessObserver?.disconnect();
+      readinessObserver = null;
+    }
+
+    function update() {
+      frame = 0;
+      if (motion.matches) {
+        cancel();
+        show();
+        played = false;
+        stopWaiting();
+        return;
+      }
+
+      // Do not play the scene while the age gate or loader covers the page.
+      if (section.closest('[inert]') ||
+          document.querySelector('[aria-label="Preparing page"]')) {
+        if (!readinessObserver && typeof MutationObserver === 'function') {
+          readinessObserver = new MutationObserver(schedule);
+          readinessObserver.observe(document.body, {
+            subtree: true, childList: true, attributes: true,
+            attributeFilter: ['inert', 'aria-label']
+          });
+        }
+        return;
+      }
+      stopWaiting();
+
+      const height = Math.max(window.visualViewport?.height || window.innerHeight, 1);
+      const top = window.visualViewport?.offsetTop || 0;
+      const bottom = top + height;
+      const rect = section.getBoundingClientRect();
+
+      if (rect.bottom <= top - 32 || rect.top >= bottom + 32) {
+        played = false;
+        hide();
+        return;
+      }
+
+      const depth = Math.min(height * 0.30, rect.height * 0.45);
+      if (played || rect.top >= bottom - depth || rect.bottom <= top + depth) return;
+
+      played = true;
+      show();
+
+      // One cinematic reveal of the entire scene: image, overlay and copy.
+      // No separate text animation, no scroll speed dependency.
+      try {
+        animation = section.animate([
+          { opacity: 0, transform: 'scale(0.985)' },
+          { opacity: 1, transform: 'scale(1)' }
+        ], {
+          duration: 1500,
+          easing: 'cubic-bezier(.25,.46,.45,.94)',
+          fill: 'backwards'
+        });
+      } catch (_) {
+        // Keep the content visible if the browser rejects the animation.
+      }
+    }
+
+    function schedule() {
+      if (!frame) frame = requestAnimationFrame(update);
+    }
+
+    function onMotionChange() {
+      played = false;
+      if (motion.matches) {
+        cancel();
+        show();
+      } else {
+        hide();
+      }
+      schedule();
+    }
+
+    if (!motion.matches) hide();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule, { passive: true });
+    window.visualViewport?.addEventListener('resize', schedule, { passive: true });
+    window.visualViewport?.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('pageshow', schedule);
+    motion.addEventListener?.('change', onMotionChange);
+    schedule();
+
+    return () => {
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+      window.visualViewport?.removeEventListener('resize', schedule);
+      window.visualViewport?.removeEventListener('scroll', schedule);
+      window.removeEventListener('pageshow', schedule);
+      motion.removeEventListener?.('change', onMotionChange);
+      if (frame) cancelAnimationFrame(frame);
+      stopWaiting();
+      cancel();
+      show();
+    };
+  }, []);
+
   return (
     <>
       {/* SEO METADATA */}
@@ -202,6 +330,7 @@ function Experiences() {
 
         <section
           className="exp-image-section"
+          ref={philosophyRef}
           style={{
             backgroundImage: `url(${gallery3})`,
           }}

@@ -1153,3 +1153,14 @@
     margin-right: 18px;
   }
 }
+
+/* Only the middle Philosophy image and its accompanying copy reveal together. */
+.experiences-page .exp-image-section[data-exp-philosophy-pending] {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce), print {
+  .experiences-page .exp-image-section {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
