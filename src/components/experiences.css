@@ -1164,3 +1164,51 @@
     transform: none !important;
   }
 }
+
+/* Closing quotation — a single, deliberate breath after the scroll reveal.
+   Keep the final typography, color and layout exactly as before. */
+.experiences-page .exp-close[data-exp-closing-motion="pending"] > .closing-quote,
+.experiences-page .exp-close[data-exp-closing-motion="pending"] > .exp-close-line {
+  opacity: 0;
+}
+
+.experiences-page .exp-close[data-exp-closing-motion="playing"] > .closing-quote {
+  animation: tt-exp-closing-breath 4.6s ease-in-out both;
+}
+
+.experiences-page .exp-close[data-exp-closing-motion="playing"] > .exp-close-line {
+  transform-origin: center;
+  animation: tt-exp-closing-line-breath 4.6s ease-in-out both;
+}
+
+@keyframes tt-exp-closing-breath {
+  0% { opacity: 0; transform: translate3d(0, 30px, 0) scale(.92); }
+  32% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  65% { opacity: 1; transform: translate3d(0, 0, 0) scale(1.045); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes tt-exp-closing-line-breath {
+  0% { opacity: 0; transform: scaleX(0); }
+  32% { opacity: 1; transform: scaleX(1); }
+  65% { opacity: 1; transform: scaleX(1.35); }
+  100% { opacity: 1; transform: scaleX(1); }
+}
+
+@media (max-width: 768px) {
+  @keyframes tt-exp-closing-breath {
+    0% { opacity: 0; transform: translate3d(0, 22px, 0) scale(.94); }
+    32% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    65% { opacity: 1; transform: translate3d(0, 0, 0) scale(1.035); }
+    100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  }
+}
+
+@media (prefers-reduced-motion: reduce), print {
+  .experiences-page .exp-close[data-exp-closing-motion] > .closing-quote,
+  .experiences-page .exp-close[data-exp-closing-motion] > .exp-close-line {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

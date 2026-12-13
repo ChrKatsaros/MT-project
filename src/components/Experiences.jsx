@@ -6,6 +6,7 @@ import gallery3 from '../assets/gallery11.webp';
 
 function Experiences() {
   const philosophyRef = useRef(null);
+  const closingRef = useRef(null);
 
   useLayoutEffect(() => {
     const section = philosophyRef.current;
@@ -130,6 +131,100 @@ function Experiences() {
       stopWaiting();
       cancel();
       show();
+    };
+  }, []);
+
+  useLayoutEffect(() => {
+    const section = closingRef.current;
+    const quote = section?.querySelector('.closing-quote');
+    if (!section || !quote) return;
+
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let played = false;
+    let frame = 0;
+    let readinessObserver = null;
+
+    function reset() {
+      played = false;
+      section.dataset.expClosingMotion = motion.matches ? 'visible' : 'pending';
+    }
+
+    function stopWaiting() {
+      readinessObserver?.disconnect();
+      readinessObserver = null;
+    }
+
+    function update() {
+      frame = 0;
+      if (motion.matches) {
+        reset();
+        stopWaiting();
+        return;
+      }
+
+      if (section.closest('[inert]') ||
+          document.querySelector('[aria-label="Preparing page"]')) {
+        if (!readinessObserver && typeof MutationObserver === 'function') {
+          readinessObserver = new MutationObserver(schedule);
+          readinessObserver.observe(document.body, {
+            subtree: true, childList: true, attributes: true,
+            attributeFilter: ['inert', 'aria-label']
+          });
+        }
+        return;
+      }
+      stopWaiting();
+
+      const height = Math.max(window.visualViewport?.height || window.innerHeight, 1);
+      const top = window.visualViewport?.offsetTop || 0;
+      const bottom = top + height;
+      const bounds = section.getBoundingClientRect();
+
+      // Rearm only after the complete closing section leaves the screen.
+      if (bounds.bottom <= top - 32 || bounds.top >= bottom + 32) {
+        reset();
+        return;
+      }
+      if (played) return;
+
+      // Wait until the actual quotation reaches the inner viewport, not
+      // merely the surrounding empty padding. Scroll speed is irrelevant.
+      const rect = quote.getBoundingClientRect();
+      const depth = height * (window.innerWidth <= 768 ? .30 : .25);
+      if (rect.top >= bottom - depth || rect.bottom <= top + depth) return;
+
+      played = true;
+      section.dataset.expClosingMotion = 'playing';
+    }
+
+    function schedule() {
+      if (!frame) frame = requestAnimationFrame(update);
+    }
+
+    function onMotionChange() {
+      reset();
+      schedule();
+    }
+
+    reset();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule, { passive: true });
+    window.visualViewport?.addEventListener('resize', schedule, { passive: true });
+    window.visualViewport?.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('pageshow', schedule);
+    motion.addEventListener?.('change', onMotionChange);
+    schedule();
+
+    return () => {
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+      window.visualViewport?.removeEventListener('resize', schedule);
+      window.visualViewport?.removeEventListener('scroll', schedule);
+      window.removeEventListener('pageshow', schedule);
+      motion.removeEventListener?.('change', onMotionChange);
+      if (frame) cancelAnimationFrame(frame);
+      stopWaiting();
+      section.removeAttribute('data-exp-closing-motion');
     };
   }, []);
 
@@ -502,7 +597,7 @@ function Experiences() {
 
         {/* CLOSING */}
 
-        <section className="exp-close">
+        <section className="exp-close" ref={closingRef}>
           <div className="exp-close-line" />
 
           <p className="closing-quote">“Obedience is learned slowly.”</p>
