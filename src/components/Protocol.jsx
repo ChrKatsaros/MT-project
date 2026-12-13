@@ -12,24 +12,38 @@ function Protocol() {
 
     const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
     const sections = Array.from(page.querySelectorAll('[data-protocol-reveal]'));
-    const revealed = new Set();
+    const visible = new Set();
     const active = new Map();
     let frame = 0;
-    let previousY = window.scrollY;
-    let previousTime = performance.now();
 
-    function cancelActive() {
-      active.forEach((animation) => animation.cancel());
-      active.clear();
+    function cancel(element) {
+      const animation = active.get(element);
+      if (animation) {
+        active.delete(element);
+        animation.cancel();
+      }
     }
 
-    function reveal(element, x, y, duration, delay = 0) {
+    function cancelActive() {
+      Array.from(active.keys()).forEach(cancel);
+    }
+
+    function companion(element) {
+      return element.closest('.protocol-editorial-section')?.querySelector('.protocol-number');
+    }
+
+    function reveal(element, x, y, duration, initialOpacity = 0.12) {
+      cancel(element);
       const animation = element.animate(
         [
-          { transform: `translate3d(${x}px, ${y}px, 0)`, opacity: 0.3 },
+          { transform: `translate3d(${x}px, ${y}px, 0)`, opacity: initialOpacity },
           { transform: 'translate3d(0, 0, 0)', opacity: 1 },
         ],
-        { duration, delay, easing: 'cubic-bezier(0.22, 0.61, 0.36, 1)', fill: 'backwards' }
+        {
+          duration,
+          easing: 'cubic-bezier(0.25, 0.46, 0.45, 0.94)',
+          fill: 'backwards'
+        }
       );
       active.set(element, animation);
       const clear = () => {
@@ -41,47 +55,46 @@ function Protocol() {
 
     function update() {
       frame = 0;
-      const y = window.scrollY;
-      const now = performance.now();
-      const elapsed = Math.max(16, Math.min(120, now - previousTime));
-      const distance = Math.abs(y - previousY);
-      const height = Math.max(window.innerHeight, 1);
-      const speed = distance / height * 1000 / elapsed;
-      previousY = y;
-      previousTime = now;
-
       if (motionPreference.matches) {
         cancelActive();
+        visible.clear();
         return;
       }
 
       // Never consume a reveal underneath the age gate or page loader.
       if (page.closest('[inert]') ||
           document.querySelector('[aria-label="Preparing page"]')) return;
-      if (distance < 1) return;
 
-      // A quick swipe must leave text immediately readable.
-      if (speed >= 1.8) cancelActive();
-
-      const travel = window.innerWidth <= 768 ? 22 : 48;
-      const duration = speed >= 0.85 ? 620 : 1150;
-      const offset = speed >= 0.85 ? travel * 0.55 : travel;
+      const height = Math.max(window.innerHeight, 1);
+      const mobile = window.innerWidth <= 768;
+      const travel = mobile ? 64 : 120;
+      const duration = mobile ? 1200 : 1400;
 
       sections.forEach((element) => {
-        if (revealed.has(element)) return;
+        // Horizontal animation does not affect the vertical intersection.
+        // For vertical accents, allow a little hysteresis to avoid edge flicker.
         const rect = element.getBoundingClientRect();
-        // Observe the text itself, rather than its tall section or number.
-        if (rect.top >= height * 0.88 || rect.bottom <= height * 0.12) return;
-        revealed.add(element);
-        if (speed >= 1.8) return;
+
+        if (rect.bottom <= -32 || rect.top >= height + 32) {
+          visible.delete(element);
+          cancel(element);
+          const number = companion(element);
+          if (number) cancel(number);
+          return;
+        }
+
+        // Trigger as soon as the text enters from either end of the viewport.
+        // Do not skip, shorten, or cancel reveals based on scroll velocity.
+        if (visible.has(element) || rect.top >= height || rect.bottom <= 0) return;
+        visible.add(element);
 
         const direction = element.dataset.protocolReveal;
-        const x = direction === 'right' ? offset : direction === 'left' ? -offset : 0;
-        reveal(element, x, x ? 5 : 16, duration);
+        const x = direction === 'right' ? travel : direction === 'left' ? -travel : 0;
+        reveal(element, x, x ? 0 : (mobile ? 24 : 36), duration);
 
         if (x) {
-          const number = element.parentElement.querySelector('.protocol-number');
-          if (number) reveal(number, -x * 0.38, 0, duration, 0);
+          const number = companion(element);
+          if (number) reveal(number, -x * 0.48, 0, duration, 0.24);
         }
       });
     }
@@ -91,7 +104,10 @@ function Protocol() {
     }
 
     function onMotionChange() {
-      if (motionPreference.matches) cancelActive();
+      if (motionPreference.matches) {
+        cancelActive();
+        visible.clear();
+      }
     }
 
     window.addEventListener('scroll', onScroll, { passive: true });
