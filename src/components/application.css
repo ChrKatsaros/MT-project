@@ -997,3 +997,8 @@
     letter-spacing: 1.1px;
   }
 }
+
+/* Application submission feedback, only within the form. */
+.application-page .submit-btn:disabled { opacity: .6; cursor: wait; transform: none; box-shadow: none; }
+.application-page .app-submit-status { max-width: 580px; margin: 18px auto 0; color: #d7cbc4; font-size: .87rem; line-height: 1.7; }
+.application-page .app-submit-error { color: #e8b1bb; }

@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import React, { useEffect, useRef, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import './application.css';
 
 import { FiMail, FiPhone } from 'react-icons/fi';
@@ -43,6 +43,16 @@ function validateBookingDates(form) {
 
 function Application() {
   const routerLocation = useLocation();
+  const navigate = useNavigate();
+  const submittingRef = useRef(false);
+  const mountedRef = useRef(true);
+  const [submitting, setSubmitting] = useState(false);
+  const [submissionError, setSubmissionError] = useState('');
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => { mountedRef.current = false; };
+  }, []);
 
   const [contactMethod, setContactMethod] = useState('');
   const [preferredLocation, setPreferredLocation] = useState('');
@@ -65,6 +75,56 @@ function Application() {
       setPreferredLocation('');
     }
   }, [routerLocation.search]);
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    if (submittingRef.current) return;
+    const form = event.currentTarget;
+    validateBookingDates(form);
+    if (!form.reportValidity()) return;
+
+    submittingRef.current = true;
+    setSubmitting(true);
+    setSubmissionError('');
+
+    try {
+      const data = new FormData(form);
+      // The client handles successful navigation; retain the existing
+      // endpoint, subject and every user-entered field.
+      data.delete('_next');
+      const response = await fetch(form.action, {
+        method: 'POST',
+        body: data,
+        headers: { Accept: 'application/json' }
+      });
+      const result = await response.json().catch(() => null);
+      if (!mountedRef.current) return;
+
+      if (response.ok && result && typeof result === 'object' &&
+          result.ok !== false && !result.error && !result.errors?.length) {
+        navigate('/application-success', {
+          replace: true,
+          state: { applicationSubmitted: true }
+        });
+        return;
+      }
+
+      if (response.status === 429) {
+        setSubmissionError('Too many requests. Please wait a moment before trying again.');
+      } else if (response.ok) {
+        setSubmissionError('We could not verify receipt of your application. Please contact the booking desk before submitting again.');
+      } else {
+        setSubmissionError('Your application could not be submitted. Please check your details and try again. Your entries have been kept.');
+      }
+    } catch {
+      if (mountedRef.current) {
+        setSubmissionError('We could not confirm receipt due to a connection problem. Your entries have been kept. Please check your connection and contact the booking desk if you are unsure whether it was received.');
+      }
+    } finally {
+      submittingRef.current = false;
+      if (mountedRef.current) setSubmitting(false);
+    }
+  }
 
   /* CONTACT ICON */
 
@@ -148,10 +208,8 @@ function Application() {
         <form
           action="https://formspree.io/f/xvzljpqn"
           method="POST"
-          onSubmit={(event) => {
-            validateBookingDates(event.currentTarget);
-            if (!event.currentTarget.reportValidity()) event.preventDefault();
-          }}
+          onSubmit={handleSubmit}
+          aria-busy={submitting}
         >
           {/* FORM SETTINGS */}
 
@@ -576,9 +634,19 @@ function Application() {
               </a>
             </div>
 
-            <button type="submit" className="submit-btn">
-              Submit Application
+            <button type="submit" className="submit-btn" disabled={submitting}>
+              {submitting ? 'Submitting Application…' : 'Submit Application'}
             </button>
+            {submitting && (
+              <p className="app-submit-status" role="status">
+                Please keep this page open while your application is being submitted.
+              </p>
+            )}
+            {submissionError && (
+              <p className="app-submit-status app-submit-error" role="alert">
+                {submissionError}
+              </p>
+            )}
           </section>
         </form>
       </div>

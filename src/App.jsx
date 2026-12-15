@@ -15,6 +15,7 @@ import Protocol from './components/Protocol';
 import Gallery from './components/Gallery';
 import Guides from './components/Guides';
 import Application from './components/Application';
+import ApplicationSuccess from './components/ApplicationSuccess';
 import Rates from './components/Rates';
 
 import AgeWarning from './components/AgeWarning';
@@ -286,6 +287,15 @@ export function AppContent() {
             element={
               <PageTransition>
                 <Application />
+              </PageTransition>
+            }
+          />
+
+          <Route
+            path="/application-success"
+            element={
+              <PageTransition>
+                <ApplicationSuccess />
               </PageTransition>
             }
           />

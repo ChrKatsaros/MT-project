@@ -14,6 +14,7 @@ const routes = [
   '/gallery',
   '/guides',
   '/application',
+  '/application-success',
   '/rates',
   '/underage',
   '/404',
@@ -218,7 +219,7 @@ async function prerender() {
       ''
     );
 
-    const canonicalTag = ['/404', '/underage'].includes(route)
+    const canonicalTag = ['/404', '/underage', '/application-success'].includes(route)
       ? ''
       : `<link rel="canonical" href="${canonicalUrl}" />`;
 
