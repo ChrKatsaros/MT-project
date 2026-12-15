@@ -1,16 +1,64 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import './applicationSuccess.css';
 
 export default function ApplicationSuccess() {
   const { state } = useLocation();
   const confirmed = state?.applicationSubmitted === true;
+  const resultRef = useRef(null);
+  const [animationReady, setAnimationReady] = useState(false);
+
+  useEffect(() => {
+    const page = resultRef.current;
+    if (!page) return;
+
+    let frame = 0;
+    let observer;
+    let started = false;
+
+    function startWhenVisible() {
+      frame = 0;
+      if (started || !page.isConnected || document.hidden ||
+          page.closest('[inert]') ||
+          document.querySelector('[aria-label="Preparing page"]')) return;
+
+      // The loader has actually been removed after its exit animation,
+      // not merely marked ready. Its fade out lasts longer than the page fade in.
+      started = true;
+      observer?.disconnect();
+      document.removeEventListener('visibilitychange', schedule);
+      setAnimationReady(true);
+    }
+
+    function schedule() {
+      if (!started && !frame) frame = requestAnimationFrame(startWhenVisible);
+    }
+
+    // Observe the existing preloader and age gate without changing their
+    // behaviour or relying on a fixed loading duration.
+    observer = new MutationObserver(schedule);
+    observer.observe(document.body, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ['inert', 'aria-label']
+    });
+    document.addEventListener('visibilitychange', schedule);
+    schedule();
+
+    return () => {
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', schedule);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, []);
 
   return (
     <>
       <title>Application Status | Tabitha Thorne</title>
       <meta name="robots" content="noindex, nofollow" />
-      <main className="tt-application-result">
+      <main ref={resultRef} className="tt-application-result"
+        data-seal-ready={animationReady ? "true" : "false"}>
         <div className="tt-application-result__content">
           <svg className="tt-application-result__seal" viewBox="0 0 96 96"
             fill="none" aria-hidden="true">
